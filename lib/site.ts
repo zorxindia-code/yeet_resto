@@ -26,10 +26,15 @@ export const SITE = {
   tiktokUrl: configured(process.env.NEXT_PUBLIC_TIKTOK_URL),
 } as const;
 
-export const NAV_LINKS = [
+/**
+ * Navigation, in display order. `spy` is the homepage section that makes a link active while it is
+ * in view (scroll only). Clicking always follows `href`: MENU is active over WE SERVE but still
+ * opens the /menu page.
+ */
+export const NAV_LINKS: readonly { label: "Home" | "About" | "Menu" | "Experience" | "Contact"; href: string; spy?: string }[] = [
   { label: "Home", href: "/" },
-  { label: "Menu", href: "/menu" },
-  { label: "About", href: "/#about" },
-  { label: "Experience", href: "/#store" },
-  { label: "Contact", href: "/#contact" },
-] as const;
+  { label: "About", href: "/#about", spy: "about" },
+  { label: "Menu", href: "/menu", spy: "categories" },
+  { label: "Experience", href: "/#store", spy: "store" },
+  { label: "Contact", href: "/#contact", spy: "contact" },
+];

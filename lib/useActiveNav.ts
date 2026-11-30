@@ -7,15 +7,15 @@ import { NAV_LINKS } from "@/lib/site";
 export type NavLabel = (typeof NAV_LINKS)[number]["label"];
 export type ActiveNav = { label: NavLabel | null; kind: "page" | "section" };
 
-// Homepage links that point at a section ("/#about" …), in page order.
-const SECTIONS = NAV_LINKS.filter((l) => l.href.startsWith("/#")).map((l) => ({ label: l.label, id: l.href.slice(2) }));
+// Homepage sections that make a link active while in view (see `spy` in lib/site.ts).
+const SECTIONS = NAV_LINKS.filter((l) => l.spy).map((l) => ({ label: l.label, id: l.spy! }));
 // A section counts as current once its top passes this share of the viewport. Below the fixed
 // header and above the middle, so short sections still register and nothing flickers at edges.
 const LINE = 0.4;
 
 /**
  * Which nav item is current. Routes win (/menu → "Menu"); on the homepage a scroll spy picks the
- * section links, falling back to "Home". Re-evaluates on route changes, back/forward and resize.
+ * link whose section is in view (MENU ↔ WE SERVE), falling back to "Home". Never scrolls or navigates. Re-evaluates on route changes, back/forward and resize.
  */
 export function useActiveNav(): ActiveNav {
   const pathname = usePathname();
@@ -28,10 +28,17 @@ export function useActiveNav(): ActiveNav {
       frame = 0;
       const line = window.innerHeight * LINE;
       const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      // The section whose top most recently passed the line (by page position, not list order).
       let current: NavLabel = "Home";
+      let best = -Infinity;
       for (const s of SECTIONS) {
         const el = document.getElementById(s.id);
-        if (el && (el.getBoundingClientRect().top <= line || atBottom)) current = s.label;
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top;
+        if ((top <= line || atBottom) && top > best) {
+          best = top;
+          current = s.label;
+        }
       }
       setSection(current); // React skips the render when the value is unchanged
     };
