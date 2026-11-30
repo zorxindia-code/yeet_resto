@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { gsap, registerGsap, prefersReducedMotion } from "@/lib/motion";
 import { FoodIcon } from "@/components/icons/FoodIcons";
-import { FoodIconPattern } from "@/components/FoodIconPattern";
 import { SmartLink } from "@/components/SmartLink";
 import { PHOTOS } from "@/lib/assets";
 
@@ -37,7 +36,6 @@ export function ComboPromo() {
   return (
     <section ref={ref} data-surface="white" aria-labelledby="combo-title" className="surface-white overflow-x-clip px-4 pb-24 pt-14 md:hidden">
       <div className="surface-red relative overflow-hidden px-6 pb-8 pt-10">
-        <FoodIconPattern tone="red" density="low" offset={4} />
         <div className="relative">
           <p className="font-display text-xs uppercase tracking-[0.25em] text-white">Strips meals</p>
           <h2 id="combo-title" className="mt-3 font-display text-[clamp(2.75rem,14vw,3.6rem)] uppercase leading-[0.86] text-white">

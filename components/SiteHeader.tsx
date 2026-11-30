@@ -4,14 +4,13 @@ import { SmartLink } from "@/components/SmartLink";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { NAV_LINKS, SITE } from "@/lib/site";
-import { StickerButton } from "@/components/StickerButton";
 import { FullscreenNavigation } from "@/components/FullscreenNavigation";
 import { useActiveNav } from "@/lib/useActiveNav";
 import { MediaImage } from "@/components/MediaImage";
 
 /**
  * Desktop (lg+): a bar that adapts to the surface beneath it (sections declare
- * data-surface="red|white") and turns into a compact sticky bar after the first scroll.
+ * data-surface="red|white"), always transparent; it only gets more compact after the first scroll.
  * Phones and tablets: a floating capsule (menu · logo · order), clear of the iOS notch.
  * Both open the same full-screen sticker menu.
  */
@@ -19,11 +18,8 @@ export function SiteHeader() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [compact, setCompact] = useState(false);
-  const [surfaceRed, setSurfaceRed] = useState(true);
   const [open, setOpen] = useState(false);
   const active = useActiveNav();
-  // Only the home hero and red sections tint the header; other pages stay solid.
-  const onRed = isHome && surfaceRed;
 
   const close = useCallback(() => setOpen(false), []);
 
@@ -32,12 +28,6 @@ export function SiteHeader() {
     const measure = () => {
       frame = 0;
       setCompact(window.scrollY > 60);
-      let tone: string | null = null;
-      document.querySelectorAll<HTMLElement>("[data-surface]").forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.top <= 44 && r.bottom > 44) tone = el.dataset.surface ?? null;
-      });
-      if (tone) setSurfaceRed(tone === "red");
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -52,9 +42,12 @@ export function SiteHeader() {
     };
   }, [pathname]);
 
+  // The bar itself is always transparent, on every section and page. The logo (white die-cut rim) and
+  // the white capsules carry their own contrast: a hairline edge and soft shadow keep the capsules
+  // distinct over white sections, and they read as white stickers over red. Once scrolled, and on
+  // other pages, the bar only gets more compact.
   const solid = compact || !isHome;
-  const textTone = solid ? "text-ink" : onRed ? "text-white" : "text-ink";
-  const barTone = solid ? "bg-white shadow-[0_1px_0_rgba(0,0,0,0.08)]" : "bg-transparent";
+  const capsule = "rounded-full bg-white ring-1 ring-black/10 shadow-[0_8px_22px_-14px_rgba(0,0,0,0.55)]";
 
   return (
     <>
@@ -87,49 +80,52 @@ export function SiteHeader() {
           </div>
         </div>
 
-        {/* Desktop bar */}
-        <div className={`pointer-events-auto hidden transition-[background-color,box-shadow,padding] duration-300 lg:block ${barTone} ${textTone}`}>
-        <div className={`mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-5 transition-[height,padding] duration-300 md:px-10 ${solid ? "h-[72px]" : "py-5"}`}>
-          <SmartLink href="/" aria-label={`${SITE.name} — home`} className="shrink-0" data-cursor="view">
-            {/* Desktop-bar logo: phones (capsule header) never download it. */}
-            <MediaImage
-              skip="(max-width: 1023px)"
-              src="/brand/yeet-logo.png"
-              alt={SITE.name}
-              width={1080}
-              height={579}
-              loading="eager"
-              sizes="128px"
-              className={`w-auto transition-[height] duration-300 ${solid ? "h-11" : "h-14 md:h-16"}`}
-            />
-          </SmartLink>
+        {/* Desktop bar: logo · capsule of links · Order now capsule */}
+        <div className="pointer-events-auto hidden lg:block">
+          <div className={`mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-10 transition-[padding] duration-300 ${solid ? "py-2.5" : "py-5"}`}>
+            <SmartLink href="/" aria-label={`${SITE.name} — home`} className="shrink-0" data-cursor="view">
+              {/* Desktop-bar logo: phones (capsule header) never download it. */}
+              <MediaImage
+                skip="(max-width: 1023px)"
+                src="/brand/yeet-logo.png"
+                alt={SITE.name}
+                width={1080}
+                height={579}
+                loading="eager"
+                sizes="128px"
+                className={`w-auto transition-[height] duration-300 ${solid ? "h-11" : "h-14 xl:h-16"}`}
+              />
+            </SmartLink>
 
-          <nav aria-label="Primary" className="hidden items-center gap-7 font-display text-base uppercase tracking-wide lg:flex">
-            {NAV_LINKS.map((item) => {
-              const current = active.label === item.label;
-              return (
-              <SmartLink
-                key={item.label}
-                href={item.href}
-                aria-current={current ? (active.kind === "page" ? "page" : "location") : undefined}
-                className={`relative py-1 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[3px] after:origin-left after:rounded-full after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:after:scale-x-100 ${
-                  current ? "after:scale-x-100" : "after:scale-x-0"
-                }`}
-              >
-                {item.label}
-              </SmartLink>
-              );
-            })}
-          </nav>
+            <nav
+              aria-label="Primary"
+              className={`flex items-center gap-[clamp(1.1rem,2.2vw,2.4rem)] px-[clamp(1.4rem,2.8vw,2.75rem)] py-3 font-display text-base uppercase tracking-wide text-brand ${capsule}`}
+            >
+              {NAV_LINKS.map((item) => {
+                const current = active.label === item.label;
+                return (
+                  <SmartLink
+                    key={item.label}
+                    href={item.href}
+                    aria-current={current ? (active.kind === "page" ? "page" : "location") : undefined}
+                    className={`relative py-0.5 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[3px] after:origin-left after:rounded-full after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:after:scale-x-100 ${
+                      current ? "after:scale-x-100" : "after:scale-x-0"
+                    }`}
+                  >
+                    {item.label}
+                  </SmartLink>
+                );
+              })}
+            </nav>
 
-          <div className="flex items-center gap-3">
-            <div>
-              <StickerButton href={SITE.orderUrl} surface={solid || !onRed ? "white" : "red"} className="py-3 text-base">
-                Order now
-              </StickerButton>
-            </div>
+            <SmartLink
+              href={SITE.orderUrl}
+              data-cursor="EXPLORE"
+              className={`shrink-0 px-[clamp(1.4rem,2.4vw,2.25rem)] py-3 font-display text-base uppercase tracking-wide text-brand transition-transform duration-300 hover:-translate-y-0.5 ${capsule}`}
+            >
+              Order now
+            </SmartLink>
           </div>
-        </div>
         </div>
       </header>
 

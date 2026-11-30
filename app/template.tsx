@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/motion";
 
-// The homepage loader plays once per session (see LogoPreloader).
+// The homepage loader plays once per session (see StickerLoader).
 // Later in-app navigations get this short red-sheet wipe instead.
 let isFirstRender = true;
 

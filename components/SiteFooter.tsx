@@ -3,7 +3,6 @@
 import { SmartLink } from "@/components/SmartLink";
 import { NAV_LINKS, SITE } from "@/lib/site";
 import { useLenis } from "@/components/SmoothScrollProvider";
-import { ScrollWaveTransition } from "@/components/ScrollWaveTransition";
 import { PendingLink } from "@/components/PendingLink";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
@@ -47,9 +46,6 @@ export function SiteFooter() {
   return (
     <footer>
       <LazyPlayground />
-
-      {/* White playground → red footer. Hangs into the footer's top padding, clear of the stickers. */}
-      <ScrollWaveTransition from="white" to="red" overlap="bottom" height={{ mobile: 56, desktop: 104 }} shape={2} direction="left" amplitude={0.85} />
 
       {/* Functional content sits outside the draggable layer */}
       <div data-surface="red" className="surface-red paper-texture relative z-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-20 md:pb-14 md:pt-28">

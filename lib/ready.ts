@@ -20,5 +20,30 @@ export function heroImagesReady(): Promise<void> {
   return Promise.all(images.map(imageReady)).then(() => undefined);
 }
 
+/**
+ * Resolves once the SILICONE display font (Adobe Fonts kit, added by app/layout.tsx) is loaded in both
+ * weights the site uses. Waits for the kit stylesheet first, since the faces only exist after it.
+ * Never rejects; callers cap the wait with their own fallback.
+ */
+export function brandFontsReady(): Promise<void> {
+  const link = document.getElementById("yeet-fonts") as HTMLLinkElement | null;
+  const sheet =
+    !link || link.sheet
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => {
+          link.addEventListener("load", () => resolve(), { once: true });
+          link.addEventListener("error", () => resolve(), { once: true });
+        });
+  return sheet
+    .then(() => Promise.all([document.fonts.load('400 1em "silicone"'), document.fonts.load('700 1em "silicone"')]))
+    .then(
+      () => undefined,
+      () => undefined,
+    );
+}
+
 /** sessionStorage key: set once the first-visit loader has finished. */
 export const INTRO_SEEN_KEY = "yeet-intro-seen";
+
+/** sessionStorage key: the homepage scroll position, saved when the page is hidden (reload, leave). */
+export const HOME_SCROLL_KEY = "yeet-home-scroll";

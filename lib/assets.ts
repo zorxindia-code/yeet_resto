@@ -27,3 +27,18 @@ export const PHOTOS = {
   },
   gallery: [1, 2, 3, 4, 5].map((n) => `/images/lifestyle/gallery-${n}.webp`).concat("/images/lifestyle/gallery-strips.webp"),
 };
+
+/**
+ * WE SERVE food stickers and their lettering: prepared by `npm run assets` (scripts/assets.manifest.mjs)
+ * from the uploaded originals in public/icons/food (trimmed, WebP). Point components here, not at files.
+ */
+const art = (src: string, width: number, height: number) => ({ src, width, height });
+export const STICKERS = {
+  burger: { art: art("/images/stickers/burger.webp", 820, 761), lettering: art("/images/stickers/burger-text.webp", 720, 244) },
+  wings: { art: art("/images/stickers/wings.webp", 820, 734), lettering: art("/images/stickers/wings-text.webp", 720, 339) },
+  wrap: { art: art("/images/stickers/wrap.webp", 820, 618), lettering: art("/images/stickers/wrap-text.webp", 720, 307) },
+  shake: { art: art("/images/stickers/shake.webp", 673, 1046), lettering: art("/images/stickers/shake-text.webp", 720, 242) },
+} as const;
+
+/** Homepage loading sticker: the supplied Biting and Love icons (prepared WebP; scripts/assets.manifest.mjs). */
+export const LOADING_ICONS = ["/images/loading/yeet-loading-01.webp", "/images/loading/yeet-loading-02.webp"] as const;

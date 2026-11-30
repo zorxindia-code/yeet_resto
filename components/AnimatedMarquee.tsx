@@ -2,19 +2,18 @@
 
 import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger, registerGsap, prefersReducedMotion } from "@/lib/motion";
-import { FoodIcon, type FoodIconName } from "@/components/icons/FoodIcons";
+import { FoodIcon } from "@/components/icons/FoodIcons";
 
-const WORDS = ["BITE IT!", "CRUNCH IT!", "LOVE IT!", "YEET IT!"];
-const ICONS: FoodIconName[] = ["star", "fries", "drumstick", "burger", "milkshake", "wings"];
+const WORDS = ["EAT IT.", "LOVE IT.", "BITE IT.", "CRUNCH IT."];
 
 function Group({ idx }: { idx: number }) {
   return (
     <div className="flex shrink-0 items-center" aria-hidden={idx > 0 ? true : undefined}>
       {Array.from({ length: 2 }).flatMap((_, rep) =>
-        WORDS.map((w, i) => (
+        WORDS.map((w) => (
           <span key={`${rep}-${w}`} className="flex shrink-0 items-center">
-            <span className="sticker-label px-6 text-[clamp(2.5rem,7vw,6rem)] text-white">{w}</span>
-            <FoodIcon name={ICONS[(i + rep * 2) % ICONS.length]} className="h-12 w-12 shrink-0 md:h-16 md:w-16" />
+            <span className="whitespace-nowrap px-[0.45em] font-display text-[clamp(2rem,5.2vw,4.75rem)] uppercase leading-none text-brand">{w}</span>
+            <FoodIcon name="star" className="h-[clamp(1.25rem,2.6vw,2.4rem)] w-[clamp(1.25rem,2.6vw,2.4rem)] shrink-0 text-brand" />
           </span>
         )),
       )}
@@ -22,7 +21,12 @@ function Group({ idx }: { idx: number }) {
   );
 }
 
-/** Sticker-tape marquee. Speed reacts to scroll velocity and direction. */
+/**
+ * The tilted yellow marquee strip: the boundary between the red hero and the white About section
+ * (the section's background is red above the middle and white below, so the strip sits across the
+ * seam with clean straight edges; no wave). Movement is unchanged: the text runs continuously while
+ * the strip is on screen, speeds up with scroll velocity and reverses when scrolling up.
+ */
 export function AnimatedMarquee() {
   const trackRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -54,20 +58,19 @@ export function AnimatedMarquee() {
   }, []);
 
   return (
-    // The hand-off from the red hero is the scroll wave placed above this section (app/page.tsx).
     <section
       ref={sectionRef}
-      data-surface="white"
       aria-label="Brand slogans"
-      className="surface-white relative z-10 overflow-hidden pb-12 pt-8 md:pb-16 md:pt-10"
+      className="relative z-10 overflow-x-clip bg-[linear-gradient(var(--color-brand)_50%,#fff_50%)] py-[clamp(1.25rem,3.2vw,3rem)]"
     >
-      <div className="-rotate-2 bg-brand py-5 shadow-[0_10px_0_-4px_rgba(0,0,0,0.08)] md:py-7">
+      {/* Wider than the viewport so the -2° tilt never shows a gap at either edge (clipped, no overflow). */}
+      <div className="-mx-[5%] w-[110%] -rotate-2 bg-sun py-[clamp(0.8rem,1.7vw,1.5rem)]">
         <div ref={trackRef} className="marquee-track">
           <Group idx={0} />
           <Group idx={1} />
         </div>
       </div>
-      <p className="sr-only">Bite it, crunch it, love it, YEET it.</p>
+      <p className="sr-only">Eat it, love it, bite it, crunch it.</p>
     </section>
   );
 }

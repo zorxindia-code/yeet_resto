@@ -12,13 +12,15 @@ npm install
 npm run dev        # http://localhost:3000
 npm run build      # production build
 npm run lint
+npm run test:e2e   # end-to-end regression tests (after a build; uses the installed Google Chrome)
+npm run assets     # prepare image assets (scripts/assets.manifest.mjs); add -- --check to only validate sizes
 ```
 
 ## Routes
 
 | Route   | What it is |
 | ------- | ---------- |
-| `/`     | Homepage: preloader → hero → marquee → categories → (phones: combo promo) → burger assembly → brand story → takeaway bag → offers → gallery → location → sticker playground footer, with scroll-driven waves at each red/white boundary |
+| `/`     | Homepage: loading sticker → hero → tilted yellow marquee → About → WE SERVE food stickers → (phones: combo promo) → STORE (polaroid prints) → testimonials → contact → sticker playground footer. All section boundaries are straight (no wave transitions) |
 | `/menu` | Fully prerendered menu grouped by category: sticky category tabs, search (names, ingredients, sizes, flavours), product dialog with sizes, flavours and extras. Deep links: `/menu?cat=smash-burgers` (`zinger-burgers`, `wings`, `loaded-fries`, `zinger-wraps`, `strips-meals`, `fries-sides`, `refreshments`, `kids-meals`) |
 
 ## Replacing placeholders
@@ -34,8 +36,6 @@ Everything marked *placeholder* on the site is meant to be swapped. None of it c
 | Address, hours, phone, email, order/maps/WhatsApp/social links | `lib/site.ts`, or the `NEXT_PUBLIC_*` env vars it reads |
 | Offers | `components/OffersSection.tsx` |
 | Brand story copy | `components/BrandExperience.tsx` |
-| Illustrated burger layers (scroll assembly) | `components/illustrations/BurgerLayers.tsx` (`BURGER_LAYERS`, bottom → top) |
-| Takeaway bag artwork | `components/TakeawayBagExperience.tsx` (`TakeawayBag`) |
 
 ### Photography
 
@@ -64,19 +64,25 @@ NEXT_PUBLIC_INSTAGRAM_URL
 NEXT_PUBLIC_TIKTOK_URL
 ```
 
+## Asset preparation
+
+`scripts/prepare-assets.mjs` (dev-only; `sharp` is a devDependency and never ships to the browser) turns source images into site assets from `scripts/assets.manifest.mjs`: trims transparent padding, can remove a plain studio backdrop (flood-filled from the edges, so light areas inside the product stay) and add a white die-cut border, then writes WebP at the listed widths and fails if an output exceeds its size budget. Sources are never modified. Prepared files are referenced only through `lib/assets.ts` (`PHOTOS`, `STICKERS`). The WE SERVE stickers come from the uploads in `public/icons/food` → `public/images/stickers` (about 400 KB total instead of 3 MB).
+
 ## Brand system
 
+**Display font:** **SILICONE** (weights 400/700), served by the YEET Adobe Fonts Web Project: the kit stylesheet `https://use.typekit.net/bfu2ihn.css` is linked in `app/layout.tsx` and the `--font-display` token in `app/globals.css` uses `"silicone"`. The files are not self-hosted (Adobe licence). **Signika** (Google Fonts via `next/font/google`, one variable file, weights 300–700) is the secondary font for body copy, descriptions, prices, labels and forms. `--font-primary` / `--font-secondary` in `app/globals.css` are the two official tokens; `--font-display` / `--font-body` (used by components) point at them.
+
 - **Colour:** brand red `#DD0303`, sampled from the original logo (`--color-brand` in `app/globals.css`), plus white/off-white and charcoal for body copy.
-- **Type:** Fredoka (display) + DM Sans (body), via `next/font`.
+- **Type:** SILICONE (display, Adobe Fonts kit) + Signika (body, `next/font/google`).
 - **Logo:** `public/brand/yeet-logo.png` is used as supplied, never redrawn. On red surfaces, `.logo-die-cut` adds a white die-cut ring around the silhouette as a presentation effect only.
 - **Food icons:** `components/icons/FoodIcons.tsx` holds 18 SVG icons in one two-pass sticker style (white die-cut halo + red line art). Use them as `<FoodIcon name="burger" />`.
 
 ## Motion notes
 
 - Lenis is the only smooth-scroll engine. It runs on GSAP's ticker and drives `ScrollTrigger.update` (`components/SmoothScrollProvider.tsx`).
-- Homepage loader (`components/LogoPreloader.tsx`): the YEET logo fills from the bottom as real readiness milestones complete (hydration, logo, fonts, hero image; 4 s fallback), then one automatic sticker peel reveals the page. The full version plays on the first homepage visit of a browser session; reloads get a shorter one. Other pages opened directly get no loader, and in-app navigations use a short red-sheet wipe (`app/template.tsx`).
-- Pinned sequences (burger assembly, takeaway bag) run at ≥1024px only. Phones get a static composition.
-- `prefers-reduced-motion` shows the loader's logo static until the page is ready (no fill or peel motion) and skips entrance animations, pins and the marquee. All content stays visible.
+- Homepage loader (`components/StickerLoader.tsx`): the supplied YEET loading sticker (`public/icons/loading` → prepared WebP in `public/images/loading`) slaps onto the brand red (CSS, from the first paint), then flips Biting ↔ Love every 130 ms (one GSAP loop of instant frame swaps: no fade, easing or scaling) while SILICONE and the hero image load (at least two frames, 4 s fallback). The loop stops on whichever icon is showing and that sticker peels away downward (flap drawn in the icon's own silhouette) while the red sheet slides down to reveal the page. It plays on the first homepage visit of a session and on reloads; other pages opened directly get no loader, and in-app navigations use a short red-sheet wipe (`app/template.tsx`).
+- Homepage scroll position: the loader restores it after the pinned sections exist (the browser's own restoration ran before the pins added their scroll length, so desktop reloads came back in an earlier section). Reloads and back/forward return to the saved position, a fresh visit starts at the top, and a `#hash` lands on its section. Covered by `tests/e2e/navigation.spec.ts`.
+- `prefers-reduced-motion` shows the loader's sticker still until the page is ready (no slap, spin or peel) and skips entrance animations, pins and the marquee. All content stays visible.
 - Entrance animations use `fromTo` on wrapper elements without CSS transitions, so they never fight hover transitions.
 - The hero burger is the LCP image: it loads eagerly at high priority and is never hidden with opacity.
 - The footer sticker playground (and GSAP Draggable) is lazy-loaded when it nears the viewport.

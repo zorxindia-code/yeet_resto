@@ -6,8 +6,17 @@
   --color-brand-deep: #a80000;   /* shade used for pressed/hover states */
   --color-ink: #1b1412;          /* charcoal for body copy only */
   --color-paper: #fff8f6;        /* subtle off-white surface */
-  --font-display: var(--font-fredoka), "Arial Rounded MT Bold", system-ui, sans-serif;
-  --font-body: var(--font-dm), system-ui, -apple-system, sans-serif;
+  --color-sun: #ffe11a;          /* bright yellow accent: marquee strip, sticker-label outlines */
+  /* Typography: two official fonts.
+     --font-primary   SILICONE (Adobe Fonts kit, linked in app/layout.tsx; weights 400 and 700): display,
+                      headings, navigation, buttons, marquee and other brand typography.
+     --font-secondary Signika (next/font/google, variable 300–700): body copy, descriptions, prices,
+                      labels, contact details and forms.
+     --font-display / --font-body are the names the components use; they point at the two above. */
+  --font-primary: "silicone", system-ui, sans-serif;
+  --font-secondary: var(--font-signika), system-ui, sans-serif;
+  --font-display: var(--font-primary);
+  --font-body: var(--font-secondary);
   --ease-sticker: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -99,22 +108,70 @@ html.lenis, html.lenis body { height: auto; }
 /* ---------- Marquee ---------- */
 .marquee-track { display: flex; width: max-content; will-change: transform; }
 
-/* ---------- Homepage loader (first visit and reloads of "/") ---------- */
-.logo-loader { display: none; }
-html[data-intro="play"] .logo-loader,
-html[data-intro="refresh"] .logo-loader { display: block; }
-/* Holds the page still under the loader (no scroll, no keyboard scrolling). */
-html.intro-lock, html.intro-lock body { overflow: hidden; }
-/* The logo's die-cut rim: four hard white offsets only (no blurred shadow). */
-.logo-loader-cut {
-  filter:
-    drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff)
-    drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff);
+/* ---------- Fluid content container (WE SERVE, STORE, testimonials, contact) ---------- */
+/* A share of the viewport, never a fixed pixel width: 92% on phones and tablets, 88% on laptops,
+   84% on desktops (about 1600px at 1920). It is also a size container, so everything inside can be
+   sized in container units (cqi) and scales with it. Section backgrounds stay full-width. */
+.fluid-container { width: 92%; margin-inline: auto; container-type: inline-size; }
+@media (min-width: 1024px) { .fluid-container { width: 88%; } }
+@media (min-width: 1280px) { .fluid-container { width: 84%; } }
+
+/* ---------- Grid paper (STORE, testimonials, contact) ---------- */
+/* Very faint square grid on white: two 1px line gradients, no images. */
+.grid-paper {
+  background-color: #fff;
+  background-image:
+    linear-gradient(rgba(27, 20, 18, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27, 20, 18, 0.06) 1px, transparent 1px);
+  background-size: clamp(64px, 7.4vw, 112px) clamp(64px, 7.4vw, 112px);
+  background-position: center top;
 }
-/* Unfilled state: the whole logo as a faint white silhouette. */
-.logo-loader-ghost { filter: brightness(0) invert(1); opacity: 0.22; }
+
+/* ---------- WE SERVE food stickers ---------- */
+/* The supplied sticker artwork already has its die-cut border and outline: only a soft contact shadow. */
+.food-sticker { filter: drop-shadow(0 7px 8px rgba(60, 0, 0, 0.3)); }
+
+/* ---------- Homepage loader: the loading sticker (first visit and reloads of "/") ---------- */
+.site-loader { display: none; }
+html[data-intro="play"] .site-loader,
+html[data-intro="refresh"] .site-loader { display: block; }
+/* Holds the page still under the loader (no scroll, no keyboard scrolling). The gutter stays reserved
+   so systems with classic scrollbars (Windows) don't reflow the page when the lock is released. */
+html.intro-lock, html.intro-lock body { overflow: hidden; }
+html.intro-lock { scrollbar-gutter: stable; }
+/* Stick: a quick slap onto the red with a small settle. CSS, so it runs from the first paint. */
+.loader-sticker {
+  filter: drop-shadow(0 1.5px 0 rgba(60, 0, 0, 0.18)) drop-shadow(0 5px 8px rgba(60, 0, 0, 0.18));
+  animation: sticker-slap 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) 0.04s both;
+}
+/* Starts fully opaque (in the air, enlarged): an opacity-0 first paint would not count as the page's
+   largest paint, so the later Love icon would be measured instead, after all the JavaScript. */
+@keyframes sticker-slap {
+  0% { opacity: 1; transform: scale(1.4) rotate(-14deg); }
+  55% { opacity: 1; transform: scale(0.95) rotate(1.5deg); }
+  100% { opacity: 1; transform: none; }
+}
+/* Contact shadow: wide and faint while the sticker is in the air, tight once it is stuck. */
+.loader-contact { opacity: 0.35; animation: sticker-contact 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) 0.04s both; }
+@keyframes sticker-contact {
+  0% { opacity: 0; transform: scale(1.5); }
+  55% { opacity: 0.45; transform: scale(0.94); }
+  100% { opacity: 0.35; transform: none; }
+}
+/* Peel: the curled-back flap takes the showing icon's silhouette (mask set by StickerLoader) and shows
+   the sticker's backing, shaded darker at the fold. Hidden (fully clipped) until the peel starts. */
+.loader-flap {
+  clip-path: inset(0 0 100% 0);
+  -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.loader-flap-face {
+  --fold: 0%;
+  background: linear-gradient(to bottom, #e2dbd9 0%, #f4efee calc(var(--fold) * 0.3), #ffffff calc(var(--fold) * 0.82), #cfc6c4 var(--fold));
+}
 /* Failsafe: if JavaScript never starts, the loader cannot trap the visitor. */
-html[data-intro]:not([data-intro-js]) .logo-loader { animation: loader-failsafe 0.4s 8s forwards; }
+html[data-intro]:not([data-intro-js]) .site-loader { animation: loader-failsafe 0.4s 8s forwards; }
 @keyframes loader-failsafe { to { opacity: 0; visibility: hidden; } }
 
 /* ---------- Reduced motion ---------- */

@@ -121,12 +121,6 @@ export function FullscreenNavigation({ open, onClose, active }: Props) {
                   >
                     <span className="self-baseline font-body text-sm text-ink/70">0{i + 1}</span>
                     {item.label}
-                    {/* Current page/section: a small die-cut sticker */}
-                    {current ? (
-                      <span aria-hidden="true" className="die-cut -rotate-6 bg-brand px-2.5 py-1 font-display text-[clamp(0.7rem,1.6vw,1rem)] tracking-wide text-white">
-                        You&apos;re here
-                      </span>
-                    ) : null}
                   </SmartLink>
                 </li>
               );

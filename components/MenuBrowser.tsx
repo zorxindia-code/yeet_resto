@@ -16,7 +16,6 @@ import {
 } from "@/lib/menu";
 import { FoodIcon } from "@/components/icons/FoodIcons";
 import { MenuPhoto } from "@/components/MenuPhoto";
-import { ScrollWaveTransition } from "@/components/ScrollWaveTransition";
 import { MediaImage } from "@/components/MediaImage";
 import { StickerButton } from "@/components/StickerButton";
 import { useLenis } from "@/components/SmoothScrollProvider";
@@ -85,7 +84,7 @@ function ProductCard({ product, onOpen, lead = false }: { product: Product; onOp
               {product.name}
             </button>
           </h3>
-          <span className={`hidden shrink-0 font-display text-xl md:inline ${tbc ? "text-ink/80" : "text-brand"}`}>{priceLabel(product)}</span>
+          <span className={`hidden shrink-0 font-body text-xl font-semibold md:inline ${tbc ? "text-ink/80" : "text-brand"}`}>{priceLabel(product)}</span>
         </div>
         {product.description || product.portion ? (
           <p className="mt-1.5 font-body text-[13px] leading-snug text-ink/80 md:mt-2 md:text-sm md:leading-normal">
@@ -94,7 +93,7 @@ function ProductCard({ product, onOpen, lead = false }: { product: Product; onOp
         ) : null}
         {details ? <p className="mt-1.5 font-body text-[13px] leading-snug text-ink/80 md:mt-2 md:text-sm md:leading-normal">{details}</p> : null}
         {/* Phones: price under the description (desktop shows it beside the name). */}
-        <p className={`mt-2 font-display text-lg md:hidden ${tbc ? "text-ink/80" : "text-brand"}`}>{priceLabel(product)}</p>
+        <p className={`mt-2 font-body text-lg font-semibold md:hidden ${tbc ? "text-ink/80" : "text-brand"}`}>{priceLabel(product)}</p>
         {product.variants ? (
           <ul className="mt-2 flex flex-wrap justify-center gap-1.5 font-body text-xs text-ink md:mt-3 md:justify-start md:gap-2 md:text-sm" aria-label={product.variantType ?? "Options"}>
             {product.variants.map((v) => (
@@ -106,7 +105,7 @@ function ProductCard({ product, onOpen, lead = false }: { product: Product; onOp
           </ul>
         ) : null}
         {product.addOns?.map((a) => (
-          <p key={a.id} className="mt-2 font-display text-[11px] uppercase tracking-wide text-brand md:mt-3 md:text-xs">
+          <p key={a.id} className="mt-2 font-body text-xs font-semibold uppercase tracking-wide text-brand md:mt-3 md:text-[13px]">
             + {a.label} {formatPrice(a.price)}
             {a.unit ? ` ${a.unit}` : ""}
           </p>
@@ -256,8 +255,6 @@ export function MenuBrowser() {
           </p>
         </div>
       </section>
-      {/* Photo → white page: the same scroll wave as the homepage, phones only. */}
-      <ScrollWaveTransition from="transparent" to="white" overlap="top" only="mobile" height={{ mobile: 56, desktop: 0 }} shape={1} direction="left" />
 
       <header className="mx-auto max-w-[1440px] px-5 pb-6 pt-6 md:px-10 md:pb-8 md:pt-36">
         <p className="hidden font-display text-sm uppercase tracking-[0.25em] text-brand md:block">All prices in AED</p>
@@ -405,14 +402,14 @@ export function MenuBrowser() {
                       {selected.variants.map((v) => (
                         <li key={v.id} className="flex items-baseline justify-between gap-4 py-2.5">
                           <span className="font-display text-lg uppercase text-ink">{v.label}</span>
-                          <span className="font-display text-xl text-brand">{formatPrice(v.price)}</span>
+                          <span className="font-body text-xl font-semibold text-brand">{formatPrice(v.price)}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                 ) : (
-                  <p className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 font-display uppercase">
-                    <span className={`text-3xl ${selected.price === null ? "text-ink" : "text-brand"}`}>{priceLabel(selected)}</span>
+                  <p className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 font-body uppercase">
+                    <span className={`text-3xl font-semibold ${selected.price === null ? "text-ink" : "text-brand"}`}>{priceLabel(selected)}</span>
                     {selected.portion ? <span className="text-base text-ink/80">{selected.portion}</span> : null}
                   </p>
                 )}
@@ -424,7 +421,7 @@ export function MenuBrowser() {
                   <ul className="mt-4 font-body text-sm text-ink">
                     {selected.addOns.map((a) => (
                       <li key={a.id}>
-                        <span className="font-display uppercase text-brand">+ {a.label}</span> {formatPrice(a.price)}
+                        <span className="font-semibold uppercase text-brand">+ {a.label}</span> {formatPrice(a.price)}
                         {a.unit ? ` ${a.unit}` : ""}
                       </li>
                     ))}

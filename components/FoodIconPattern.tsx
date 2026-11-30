@@ -9,7 +9,7 @@ type Props = {
   className?: string;
 };
 
-// Only items on the real menu (no pizza), plus brand marks. No burger here: the hero, assembly and
+// Only items on the real menu (no pizza), plus brand marks. No burger here: the hero and
 // bag already carry it, and variety keeps the pattern from reading as filler.
 const ORDER: FoodIconName[] = ["drumstick", "fries", "star", "wrap", "juice", "wings", "popcorn-chicken", "takeaway-bag", "milkshake"];
 
