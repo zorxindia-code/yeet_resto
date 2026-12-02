@@ -4,12 +4,12 @@
  */
 export function AboutSection() {
   return (
-    <section id="about" data-surface="white" aria-labelledby="about-title" className="surface-white flex min-h-[100svh] items-center py-[clamp(5rem,10vw,9rem)]">
+    <section id="about" data-surface="white" aria-labelledby="about-title" className="surface-white flex min-h-[100svh] items-center max-lg:portrait:min-h-[70svh] py-[clamp(5rem,10vw,9rem)]">
       <div className="mx-auto w-full max-w-[46rem] px-5 text-center">
         <h2 id="about-title" className="font-display text-[clamp(3.25rem,8vw,7rem)] uppercase leading-none text-brand">
           About
         </h2>
-        <p className="mx-auto mt-8 max-w-[36ch] font-body text-[clamp(1.15rem,1.7vw,1.6rem)] leading-relaxed text-ink/85">
+        <p className="mx-auto mt-8 max-w-[36ch] font-body text-[clamp(1.15rem,1.7vw,1.6rem)] leading-relaxed text-ink/85 max-lg:text-balance">
           A loud little café for big bites, crunchy sides and good company. Come hungry, leave happy.
         </p>
       </div>

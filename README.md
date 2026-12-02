@@ -20,7 +20,7 @@ npm run assets     # prepare image assets (scripts/assets.manifest.mjs); add -- 
 
 | Route   | What it is |
 | ------- | ---------- |
-| `/`     | Homepage: loading sticker → hero → tilted yellow marquee → About → WE SERVE food stickers → (phones: combo promo) → STORE (polaroid prints) → testimonials → contact → THANKS sticker game + footer (one screen). All section boundaries are straight (no wave transitions) |
+| `/`     | Homepage: loading sticker → hero → tilted yellow marquee → About → WE SERVE food stickers → STORE (polaroid prints) → testimonials → contact → THANKS sticker game + footer (one screen). All section boundaries are straight (no wave transitions) |
 | `/menu` | Fully prerendered menu grouped by category: sticky category tabs, search (names, ingredients, sizes, flavours), product dialog with sizes, flavours and extras. Deep links: `/menu?cat=smash-burgers` (`zinger-burgers`, `wings`, `loaded-fries`, `zinger-wraps`, `strips-meals`, `fries-sides`, `refreshments`, `kids-meals`) |
 
 ## Replacing placeholders

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Phones and small tablets held sideways: the hero puts its copy beside the food. */
+@custom-variant hero-wide (@media (max-width: 1023px) and (orientation: landscape));
+
 /* ---------- Brand tokens ---------- */
 @theme {
   --color-brand: #dd0303;        /* sampled from the original YEET logo */

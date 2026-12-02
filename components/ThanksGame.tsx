@@ -148,7 +148,7 @@ export function ThanksGame() {
 
   return (
     <div ref={areaRef} tabIndex={-1} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden outline-none">
-      <div className="relative aspect-[5/2] w-[90%] @container md:w-[47.5%]">
+      <div className="relative aspect-[5/2] w-[90%] @container md:w-[47.5%] md:max-lg:portrait:w-[76%]">
         <h2 className="absolute inset-0 flex items-center justify-center font-display text-[28cqw] uppercase leading-none text-white">
           Thanks
         </h2>

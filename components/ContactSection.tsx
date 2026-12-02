@@ -86,14 +86,14 @@ export function ContactSection() {
             <p className="mt-3 font-display text-xl uppercase text-brand">Map coming soon</p>
             <p className="mt-1 max-w-xs font-body text-sm text-ink/60">The Google Map goes here once the address is confirmed.</p>
           </div>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <StickerButton href={SITE.directionsUrl} variant="secondary" surface="white" cursor="EXPLORE" className="text-[clamp(1.05rem,1.5cqi,1.9rem)]! px-[1.6em]! py-[0.8em]!">
+          <div className="mt-6 flex flex-wrap gap-3 max-md:grid max-md:grid-cols-2">
+            <StickerButton href={SITE.directionsUrl} variant="secondary" surface="white" cursor="EXPLORE" className="text-[clamp(1.05rem,1.5cqi,1.9rem)]! px-[1.6em]! py-[0.8em]! max-md:px-2!">
               Directions
             </StickerButton>
-            <StickerButton href={SITE.mapsUrl} variant="secondary" surface="white" cursor="EXPLORE" className="text-[clamp(1.05rem,1.5cqi,1.9rem)]! px-[1.6em]! py-[0.8em]!">
+            <StickerButton href={SITE.mapsUrl} variant="secondary" surface="white" cursor="EXPLORE" className="text-[clamp(1.05rem,1.5cqi,1.9rem)]! px-[1.6em]! py-[0.8em]! max-md:px-2!">
               Google Maps
             </StickerButton>
-            <StickerButton href={SITE.orderUrl} surface="white" className="text-[clamp(1.05rem,1.5cqi,1.9rem)]! px-[1.6em]! py-[0.8em]!">
+            <StickerButton href={SITE.orderUrl} surface="white" className="text-[clamp(1.05rem,1.5cqi,1.9rem)]! px-[1.6em]! py-[0.8em]! max-md:col-span-2">
               Order now
             </StickerButton>
           </div>

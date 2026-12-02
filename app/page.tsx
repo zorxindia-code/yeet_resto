@@ -6,7 +6,6 @@ import { WeServeSection } from "@/components/WeServeSection";
 import { StoreSection } from "@/components/StoreSection";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { ContactSection } from "@/components/ContactSection";
-import { ComboPromo } from "@/components/ComboPromo";
 import { CATEGORIES } from "@/lib/menu";
 
 // Resolved on the server: only these names (not the whole menu dataset) reach the browser.
@@ -22,8 +21,6 @@ export default function HomePage() {
       <AnimatedMarquee />
       <AboutSection />
       <WeServeSection categoryNames={CATEGORY_NAMES} />
-      {/* Phones only: combo poster */}
-      <ComboPromo />
       {/* STORE → testimonials → contact: one white grid-paper run, no waves. */}
       <StoreSection />
       <TestimonialsSection />

@@ -1,14 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { gsap, ScrollTrigger, registerGsap, prefersReducedMotion, isDesktopFine } from "@/lib/motion";
 import { FoodIcon } from "@/components/icons/FoodIcons";
 import { FoodIconPattern } from "@/components/FoodIconPattern";
 import { StickerButton } from "@/components/StickerButton";
 import { SITE } from "@/lib/site";
 import { PHOTOS } from "@/lib/assets";
-import { MediaImage } from "@/components/MediaImage";
 
 const { burger, drumstick, fries } = PHOTOS.hero;
 
@@ -23,8 +22,9 @@ const { burger, drumstick, fries } = PHOTOS.hero;
  * - ≥1024px: a fluid two-column grid (about 45/55). The composition is one box, sized by its column
  *   and by the viewport height, and every layer is placed in percentages of that box (the outlined
  *   type is sized in container units), so it scales as one artwork on every screen.
- * - 768–1023px: copy above the composition, which is sized to fit the remaining height.
- * - Phones: full-bleed photo with the copy on its lower third.
+ * - Below 1024px: the same composition in a taller box above the headline and buttons. The box
+ *   takes the height the copy leaves free, so everything fits one screen. Held sideways (hero-wide in
+ *   app/globals.css), the copy and composition sit side by side, as on desktop.
  *
  * Each product has up to three wrapper layers so motions never fight:
  *   [data-depth]  → mouse parallax (x/y) and scroll exit (xPercent/yPercent)
@@ -34,6 +34,18 @@ const { burger, drumstick, fries } = PHOTOS.hero;
  */
 export function HeroSection() {
   const ref = useRef<HTMLElement>(null);
+
+  // Touch version of the desktop BITE ME cursor: a tap shows the badge there and nudges the burger.
+  const [bite, setBite] = useState<{ x: number; y: number } | null>(null);
+  const biteTimer = useRef(0);
+  const onBite = (e: MouseEvent<HTMLDivElement>) => {
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setBite({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+    window.clearTimeout(biteTimer.current);
+    biteTimer.current = window.setTimeout(() => setBite(null), 900);
+  };
+  useEffect(() => () => window.clearTimeout(biteTimer.current), []);
 
   useEffect(() => {
     registerGsap();
@@ -136,36 +148,18 @@ export function HeroSection() {
       ref={ref}
       data-surface="red"
       aria-labelledby="hero-title"
-      className="surface-red paper-texture relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden pb-24 pt-28 md:block md:pb-12 md:pt-32 lg:flex lg:justify-center lg:pb-[clamp(2rem,6svh,4.5rem)] lg:pt-[clamp(7rem,15svh,9rem)]"
+      className="surface-red paper-texture relative isolate flex min-h-[100svh] flex-col overflow-hidden pb-[calc(max(0px,env(safe-area-inset-bottom))+clamp(1rem,3.5svh,2.5rem))] pt-[calc(max(10px,env(safe-area-inset-top))+clamp(4rem,9svh,5.5rem))] lg:justify-center lg:pb-[clamp(2rem,6svh,4.5rem)] lg:pt-[clamp(7rem,15svh,9rem)]"
     >
       <div data-hero-pattern className="absolute inset-0 -z-10">
         <FoodIconPattern tone="red" density="low" />
       </div>
 
-      {/* Phones: full-bleed photo with the copy on its lower third. Desktop keeps the cutout composition. */}
-      <div className="absolute inset-0 -z-[5] md:hidden" aria-hidden="true">
-        {/* Phone LCP image; never downloaded on wider screens. */}
-        <MediaImage
-          skip="(min-width: 768px)"
-          data-lcp
-          src={PHOTOS.mobile.hero.src}
-          alt=""
-          fill
-          loading="eager"
-          fetchPriority="high"
-          sizes="100vw"
-          className="object-cover"
-          style={{ objectPosition: PHOTOS.mobile.hero.position }}
-        />
-        <div className="absolute inset-x-0 bottom-0 h-[68%] bg-gradient-to-t from-black/80 via-black/45 to-transparent" />
-      </div>
-
-      <div className="mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] items-center gap-6 px-5 md:px-10 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:gap-[clamp(1.5rem,3vw,3.5rem)]">
-        <div data-hero-copy className="relative z-10 @container">
+      <div className="mx-auto grid w-full max-w-[1440px] items-center gap-6 px-5 max-lg:flex max-lg:flex-1 max-lg:flex-col max-lg:items-stretch max-lg:gap-[clamp(0.5rem,2.5svh,2rem)] hero-wide:flex-row! hero-wide:items-center! md:px-10 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:gap-[clamp(1.5rem,3vw,3.5rem)]">
+        <div data-hero-copy className="relative z-10 @container max-lg:order-2 hero-wide:order-none! hero-wide:w-[44%]">
           {/* Sized by its own column (and capped by the viewport height), so it fits at every desktop width. */}
           <h1
             id="hero-title"
-            className="font-display font-semibold uppercase leading-[0.84] text-white text-[clamp(3.4rem,7vw,6.4rem)] lg:text-[clamp(3.4rem,min(16cqi,12svh),8rem)]"
+            className="font-display font-semibold uppercase leading-[0.84] text-white text-[clamp(2.6rem,min(18.5cqi,10.5svh),8rem)] lg:text-[clamp(3.4rem,min(16cqi,12svh),8rem)]"
           >
             <span className="block overflow-hidden pb-1">
               <span data-word className="inline-block whitespace-nowrap">Cravings?</span>
@@ -175,14 +169,14 @@ export function HeroSection() {
             </span>
           </h1>
 
-          <div className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center">
-            <span data-hero-cta className="block sm:inline-block">
-              <StickerButton href="/menu" surface="red" className="w-full whitespace-nowrap sm:w-auto">
+          <div className="mt-[clamp(0.75rem,2.5svh,2rem)] flex flex-row items-center gap-3 sm:gap-4 lg:mt-9 lg:flex-wrap">
+            <span data-hero-cta className="max-lg:flex-1 lg:inline-block">
+              <StickerButton href="/menu" surface="red" className="w-full whitespace-nowrap max-lg:min-h-11 max-lg:px-3! max-lg:py-[clamp(0.6rem,1.9svh,1.1rem)]! lg:w-auto">
                 Menu
               </StickerButton>
             </span>
-            <span data-hero-cta className="hidden md:inline-block">
-              <StickerButton href={SITE.orderUrl} surface="red" className="w-full whitespace-nowrap sm:w-auto">
+            <span data-hero-cta className="max-lg:flex-1 lg:inline-block">
+              <StickerButton href={SITE.orderUrl} surface="red" className="w-full whitespace-nowrap max-lg:min-h-11 max-lg:px-3! max-lg:py-[clamp(0.6rem,1.9svh,1.1rem)]! lg:w-auto">
                 Order now
               </StickerButton>
             </span>
@@ -191,14 +185,16 @@ export function HeroSection() {
 
         {/* Product composition: one box, sized by its column and the viewport height; every layer is
             placed in percentages of it. */}
-        <div className="relative hidden md:block">
-          <div className="@container relative mx-auto aspect-[1/0.9] w-[clamp(16rem,calc((100svh_-_33rem)/0.9),100%)] max-w-[640px] lg:ml-auto lg:mr-0 lg:w-[clamp(18rem,calc((100svh_-_11.5rem)/0.9),100%)] lg:max-w-none">
+        <div className="relative max-lg:min-h-56 max-lg:flex-1 hero-wide:self-stretch!">
+          {/* Below lg this fills the free height and is what the box measures itself against. */}
+          <div className="max-lg:absolute max-lg:inset-0 max-lg:flex max-lg:items-center max-lg:justify-center max-lg:[container-type:size]">
+          <div className="@container relative mx-auto max-lg:h-[min(100cqh,130cqw)] max-lg:shrink-0 max-lg:w-[min(100cqw,calc(100cqh/1.1))] lg:aspect-[1/0.9] lg:ml-auto lg:mr-0 lg:w-[clamp(18rem,calc((100svh_-_11.5rem)/0.9),100%)] lg:max-w-none">
             {/* Outlined type, behind the food (its 6° tilt lifts one corner, so it starts a little below the top) */}
-            <div data-depth="8" className="absolute left-[-2%] top-[4%] z-0" aria-hidden="true">
+            <div data-depth="8" className="absolute left-[2%] top-[11%] z-0 lg:left-[-2%] lg:top-[4%]" aria-hidden="true">
               <div data-exit="type">
                 <span
                   data-enter="type"
-                  className="block -rotate-6 font-display text-[34cqw] font-bold uppercase leading-none text-transparent [-webkit-text-stroke:2px_rgba(255,255,255,0.55)]"
+                  className="block -rotate-6 font-display text-[43cqw] font-bold lg:text-[34cqw] uppercase leading-none text-transparent [-webkit-text-stroke:2px_rgba(255,255,255,0.55)]"
                 >
                   Yeet
                 </span>
@@ -206,7 +202,7 @@ export function HeroSection() {
             </div>
 
             {/* Fries, tucked behind the burger */}
-            <div data-depth="16" className="absolute bottom-[17%] right-[1%] z-[1] w-[37%]">
+            <div data-depth="16" className="absolute bottom-[21%] right-0 z-[1] w-[39%] lg:bottom-[17%] lg:right-[1%] lg:w-[37%]">
               <div data-exit="fries">
                 <div data-enter="fries">
                   <Image
@@ -214,7 +210,7 @@ export function HeroSection() {
                     alt={fries.alt}
                     width={fries.width}
                     height={fries.height}
-                    sizes="(min-width: 1024px) 270px, 37vw"
+                    sizes="(min-width: 1024px) 270px, 39vw"
                     className="h-auto w-full rotate-[8deg]"
                   />
                 </div>
@@ -230,13 +226,12 @@ export function HeroSection() {
             />
 
             {/* Signature burger: the focal point and LCP image */}
-            <div data-depth="10" className="absolute bottom-[11%] left-[5%] z-[2] w-[80%]">
+            <div data-depth="10" className="absolute bottom-[13%] left-[2%] z-[2] w-[88%] lg:bottom-[11%] lg:left-[5%] lg:w-[80%]">
               <div data-exit="burger">
-                <div className="transition-[rotate,scale] duration-500 ease-out hover:rotate-2 hover:scale-[1.03]" data-cursor="BITE ME">
+                <div onClick={onBite} data-bite={bite ? "" : undefined} className="relative transition-[rotate,scale] duration-500 ease-out hover:rotate-2 hover:scale-[1.03] data-bite:rotate-2 data-bite:scale-[1.03]" data-cursor="BITE ME">
                   <div data-enter="burger">
-                    {/* Desktop LCP image; phones (photo hero) never download it. */}
-                    <MediaImage
-                      skip="(max-width: 767px)"
+                    {/* LCP image on every screen. */}
+                    <Image
                       data-lcp
                       src={burger.src}
                       alt={burger.alt}
@@ -244,16 +239,25 @@ export function HeroSection() {
                       height={burger.height}
                       loading="eager"
                       fetchPriority="high"
-                      sizes="(min-width: 1024px) 580px, 80vw"
+                      sizes="(min-width: 1024px) 580px, 88vw"
                       className="h-auto w-full -rotate-3"
                     />
                   </div>
+                  {bite ? (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white font-display text-[11px] uppercase tracking-wider text-brand shadow-[0_4px_12px_-4px_rgba(0,0,0,0.4)]"
+                      style={{ left: `${bite.x}%`, top: `${bite.y}%` }}
+                    >
+                      Bite me
+                    </span>
+                  ) : null}
                 </div>
               </div>
             </div>
 
             {/* Crispy chicken in front; its small overhang stays within the column gap */}
-            <div data-depth="22" className="absolute bottom-[1%] left-[-3%] z-[3] w-[46%]">
+            <div data-depth="22" className="absolute bottom-[2%] left-[1%] z-[3] w-[48%] lg:bottom-[1%] lg:left-[-3%] lg:w-[46%]">
               <div data-exit="chicken">
                 <div data-enter="chicken">
                   <Image
@@ -261,27 +265,28 @@ export function HeroSection() {
                     alt={drumstick.alt}
                     width={drumstick.width}
                     height={drumstick.height}
-                    sizes="(min-width: 1024px) 330px, 46vw"
+                    sizes="(min-width: 1024px) 330px, 48vw"
                     className="h-auto w-full -rotate-[14deg]"
                   />
                 </div>
               </div>
             </div>
 
-            {/* The YEET logo sticker, upper right */}
-            <div data-depth="18" className="absolute right-[0%] top-[4%] z-[4] w-[32%]">
+            {/* The YEET logo sticker, upper right (desktop layout only: the mobile nav capsule already shows the logo) */}
+            <div data-depth="18" className="absolute right-0 top-[4%] z-[4] w-[32%] max-lg:hidden">
               <div data-enter="sticker">
                 <Image src="/brand/yeet-logo.png" alt="" width={1080} height={579} sizes="(min-width: 1024px) 230px, 32vw" className="logo-die-cut h-auto w-full rotate-[8deg]" />
               </div>
             </div>
 
             {/* Packaging-icon accents */}
-            <div data-float className="absolute left-[2%] top-[38%] z-[1] w-[11%]" aria-hidden="true">
+            <div data-float className="absolute left-0 top-[33%] z-[1] w-[12%] lg:left-[2%] lg:top-[38%] lg:w-[11%]" aria-hidden="true">
               <FoodIcon name="juice" className="sticker-edge h-auto w-full -rotate-12" />
             </div>
-            <div data-float className="absolute right-[34%] top-[0%] z-[1] w-[9%]" aria-hidden="true">
+            <div data-float className="absolute right-[44%] top-[1%] z-[1] w-[11%] lg:right-[34%] lg:top-0 lg:w-[9%]" aria-hidden="true">
               <FoodIcon name="popcorn" className="sticker-edge h-auto w-full rotate-12" />
             </div>
+          </div>
           </div>
         </div>
       </div>

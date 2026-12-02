@@ -123,7 +123,7 @@ export function TestimonialsSection() {
                     onClick={() => go(i)}
                     aria-label={`Show testimonial ${i + 1} of ${count}`}
                     aria-current={i === index ? "true" : undefined}
-                    className={`h-3 w-3 rounded-full border-2 border-white transition-colors ${i === index ? "bg-white" : "bg-transparent hover:bg-white/40"}`}
+                    className={`relative h-3 w-3 rounded-full before:absolute before:-inset-x-1.5 before:-inset-y-4 border-2 border-white transition-colors ${i === index ? "bg-white" : "bg-transparent hover:bg-white/40"}`}
                   />
                 ))}
               </div>

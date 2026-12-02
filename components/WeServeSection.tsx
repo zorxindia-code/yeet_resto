@@ -253,9 +253,9 @@ export function WeServeSection({ categoryNames }: { categoryNames: Partial<Recor
         <div className="fluid-container">
           {/* One composition box for everything; on short or very wide screens it is also capped by the
               viewport height (minus the padding and button, which scale with the viewport width). */}
-          <div data-serve-art className="relative mx-auto aspect-[0.95/1] w-full @container md:aspect-[1.61/1] md:w-[min(100%,calc((100svh_-_20vw)*1.61))]">
+          <div data-serve-art className="relative mx-auto aspect-[0.78/1] w-full @container md:aspect-[1.61/1] md:w-[min(100%,calc((100svh_-_20vw)*1.61))]">
             {/* Outlined WE / SERVE, centred, behind the stickers */}
-            <div data-serve-type aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[18%] text-center md:top-[1%]">
+            <div data-serve-type aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[22%] text-center md:top-[1%]">
               <p className="font-display text-[33cqw] uppercase leading-[0.86] text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.9)] md:text-[34cqw] md:leading-[0.8]">
                 We
                 <br />
