@@ -108,10 +108,9 @@ html.lenis, html.lenis body { height: auto; }
 .sticker-cta:hover { transform: translateY(-2px) rotate(-1.5deg); }
 .sticker-cta:active { transform: translateY(1px) scale(0.98); }
 
-/* WE SERVE peel-off. The flap folds about its hinge corner (axis and origin set per sticker); the
+/* THANKS game peel-off. The flap folds about its hinge corner (axis and origin set per sticker); the
    front face hides once it turns over and the backing (the sticker's own silhouette, light grey and
-   shaded towards the fold like curled paper) shows instead. The contact shadow is the same silhouette.
-   --peel-src is set when the sticker slaps on, so it reuses the already loaded image. */
+   shaded towards the fold like curled paper) shows instead. The contact shadow is the same silhouette. */
 .peel-flap {
   transform-style: preserve-3d;
   transform: rotate3d(var(--peel-x, -1), var(--peel-y, -1), 0, calc(var(--peel, 0) * 1deg));
