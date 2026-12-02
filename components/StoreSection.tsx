@@ -56,7 +56,7 @@ export function StoreSection() {
             <figure
               key={print.caption}
               data-print
-              className="w-[76%] shrink-0 snap-center bg-white p-[3%] pb-0 shadow-[0_14px_18px_-16px_rgba(0,0,0,0.35)] ring-1 ring-ink/25 md:w-auto"
+              className="w-[76%] shrink-0 snap-center bg-white p-[3%] pb-0 ring-1 ring-ink/25 md:w-auto"
               style={{ transform: `rotate(${print.rot}deg)` }}
             >
               <Photo

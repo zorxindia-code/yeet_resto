@@ -61,6 +61,7 @@ export function AnimatedMarquee() {
     <section
       ref={sectionRef}
       aria-label="Brand slogans"
+      data-surface="red-white"
       className="relative z-10 overflow-x-clip bg-[linear-gradient(var(--color-brand)_50%,#fff_50%)] py-[clamp(1.25rem,3.2vw,3rem)]"
     >
       {/* Wider than the viewport so the -2° tilt never shows a gap at either edge (clipped, no overflow). */}

@@ -47,11 +47,30 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
     lenisRef.current = instance;
 
+    // Back/forward on the homepage: the URL always names the section in view (lib/useActiveNav.ts),
+    // so land on that section directly instead of relying on the browser's restoration, which Lenis
+    // could override mid-scroll. "/" is the hero (top). Other pages keep the browser's behaviour.
+    let restoreFrame = 0;
+    const onPopState = () => {
+      cancelAnimationFrame(restoreFrame);
+      restoreFrame = requestAnimationFrame(() => {
+        restoreFrame = requestAnimationFrame(() => {
+          if (location.pathname !== "/") return;
+          const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+          if (location.hash && !target?.getClientRects().length) return;
+          instance.scrollTo(target ?? 0, { offset: target ? HEADER_OFFSET : 0, immediate: true, force: true });
+        });
+      });
+    };
+    window.addEventListener("popstate", onPopState);
+
     return () => {
       gsap.ticker.remove(tick);
       instance.off("scroll", ScrollTrigger.update);
       instance.destroy();
       window.removeEventListener("load", refresh);
+      window.removeEventListener("popstate", onPopState);
+      cancelAnimationFrame(restoreFrame);
       lenisRef.current = null;
     };
   }, []);

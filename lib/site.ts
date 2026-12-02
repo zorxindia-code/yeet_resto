@@ -24,6 +24,7 @@ export const SITE = {
   whatsappUrl: configured(process.env.NEXT_PUBLIC_WHATSAPP_URL),
   instagramUrl: configured(process.env.NEXT_PUBLIC_INSTAGRAM_URL),
   tiktokUrl: configured(process.env.NEXT_PUBLIC_TIKTOK_URL),
+  facebookUrl: configured(process.env.NEXT_PUBLIC_FACEBOOK_URL),
 } as const;
 
 /**

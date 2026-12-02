@@ -16,15 +16,23 @@ const POINTS = FRAME.map(([x, y]) => `${x},${y}`).join(" ");
 function Portrait({ t }: { t: Testimonial }) {
   return (
     <div className="relative mx-auto aspect-[10/8] w-[78%] md:w-[82%]">
-      <div className="absolute inset-0 bg-[#1d2a52]" style={{ clipPath: CLIP }}>
+      <div className="absolute inset-0 bg-brand-deep" style={{ clipPath: CLIP }}>
         {t.photo ? (
           <Image src={t.photo.src} alt={`Portrait of ${t.name}`} fill sizes="(min-width: 768px) 32vw, 72vw" className="object-cover" />
         ) : (
-          // Neutral placeholder portrait (no real person) until an approved customer photo is supplied.
+          // Placeholder avatar in the YEET sticker style: a white rounded figure with a red inner outline
+          // (like the double-outlined stickers) on deep brand red, so the frame's white outline stays
+          // visible. Not a person: replaced by the customer's photo.
           <svg viewBox="0 0 100 80" className="h-full w-full" role="img" aria-label="Customer photo to come">
-            <circle cx="50" cy="31" r="12" fill="#33457a" />
-            <path d="M24 80 C26 58 38 49 50 49 C62 49 74 58 76 80 Z" fill="#33457a" />
-            <text x="50" y="74" textAnchor="middle" fontSize="5.5" fill="#fff" opacity="0.75" fontFamily="var(--font-secondary)">Photo TBC</text>
+            <g fill="#fff">
+              <circle cx="50" cy="31" r="13.5" />
+              <path d="M25 80 C25 61 36 51 50 51 C64 51 75 61 75 80 Z" />
+            </g>
+            <g fill="none" stroke="#dd0303" strokeWidth="1.3" strokeLinecap="round">
+              <circle cx="50" cy="31" r="10.8" />
+              <path d="M28.6 80 C29.2 63.5 38.6 54.4 50 54.4 C61.4 54.4 70.8 63.5 71.4 80" />
+            </g>
+            <text x="50" y="75" textAnchor="middle" fontSize="4.6" fill="#dd0303" fontFamily="var(--font-primary)" letterSpacing="0.3">PHOTO TBC</text>
           </svg>
         )}
       </div>
@@ -122,9 +130,6 @@ export function TestimonialsSection() {
             ) : null}
           </div>
         </div>
-        {TESTIMONIALS.some((t) => t.placeholder) ? (
-          <p className="mt-5 text-center font-body text-xs text-ink/55">Placeholder testimonials: approved customer reviews to be supplied.</p>
-        ) : null}
       </div>
     </section>
   );

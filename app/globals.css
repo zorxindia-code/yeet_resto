@@ -84,12 +84,54 @@ html.lenis, html.lenis body { height: auto; }
   letter-spacing: 0.02em;
   line-height: 0.92;
 }
+/* Every standard action button (the approved MENU-button design): a white capsule with a thin red
+   outer outline, a band of white, then a thin red inner outline. Sizes are in em, so the outlines and
+   spacing scale with each button's own text. The text keeps its existing (SILICONE) typography.
+   Selected buttons (aria-pressed / .is-lit) invert: red capsule, white text and inner line. */
 .sticker-cta {
-  border-radius: 26px 10px 24px 12px;
-  transition: transform 260ms var(--ease-sticker), box-shadow 260ms var(--ease-sticker);
+  --cta-line: max(1px, 0.075em);
+  --cta-gap: 0.17em;
+  border-radius: 9999px;
+  background-color: #fff;
+  color: var(--color-brand);
+  border: var(--cta-line) solid var(--color-brand);
+  box-shadow: inset 0 0 0 var(--cta-gap) #fff, inset 0 0 0 calc(var(--cta-gap) + var(--cta-line)) var(--color-brand);
+  text-align: center;
+  transition: transform 260ms var(--ease-sticker), background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+.sticker-cta.is-lit,
+.sticker-cta[aria-pressed="true"] {
+  background-color: var(--color-brand);
+  color: #fff;
+  box-shadow: inset 0 0 0 var(--cta-gap) var(--color-brand), inset 0 0 0 calc(var(--cta-gap) + var(--cta-line)) #fff;
 }
 .sticker-cta:hover { transform: translateY(-2px) rotate(-1.5deg); }
 .sticker-cta:active { transform: translateY(1px) scale(0.98); }
+
+/* WE SERVE peel-off. The flap folds about its hinge corner (axis and origin set per sticker); the
+   front face hides once it turns over and the backing (the sticker's own silhouette, light grey and
+   shaded towards the fold like curled paper) shows instead. The contact shadow is the same silhouette.
+   --peel-src is set when the sticker slaps on, so it reuses the already loaded image. */
+.peel-flap {
+  transform-style: preserve-3d;
+  transform: rotate3d(var(--peel-x, -1), var(--peel-y, -1), 0, calc(var(--peel, 0) * 1deg));
+}
+.peel-face { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.peel-back,
+.peel-shadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask: var(--peel-src, linear-gradient(transparent, transparent)) center / 100% 100% no-repeat;
+  mask: var(--peel-src, linear-gradient(transparent, transparent)) center / 100% 100% no-repeat;
+}
+.peel-back {
+  background: linear-gradient(160deg, #fbfbfa 0%, #ecebe8 55%, #cfcdc9 100%);
+  transform: translateZ(-1px) rotateY(180deg) scaleX(-1); /* just behind the front (no depth fighting) */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.peel-shadow { background: rgba(70, 0, 0, 0.6); opacity: 0; visibility: hidden; }
 
 /* White die-cut halo pass for SVG layers (CSS beats presentation attributes) */
 .layer-halo, .layer-halo * {
@@ -99,10 +141,12 @@ html.lenis, html.lenis body { height: auto; }
   stroke-linejoin: round;
 }
 
-/* Sticker playground scale: smaller stickers on phones */
-.sp-canvas { --sp-scale: 0.6; }
-@media (min-width: 768px) {
-  .sp-canvas { --sp-scale: 1; }
+/* Footer: static zigzag paper-cut top edge (small even teeth, one every 10% of the width). */
+.zigzag-edge {
+  height: clamp(8px, 1.15vw, 18px);
+  background: var(--color-brand);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 1' preserveAspectRatio='none'%3E%3Cpath d='M0 1L5 0L10 1Z'/%3E%3C/svg%3E") left bottom / clamp(48px, 10vw, 200px) 100% repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 1' preserveAspectRatio='none'%3E%3Cpath d='M0 1L5 0L10 1Z'/%3E%3C/svg%3E") left bottom / clamp(48px, 10vw, 200px) 100% repeat-x;
 }
 
 /* ---------- Marquee ---------- */

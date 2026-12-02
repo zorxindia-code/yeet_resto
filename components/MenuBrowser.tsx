@@ -287,7 +287,7 @@ export function MenuBrowser() {
           aria-label="Menu categories"
           className="relative mx-auto max-w-[1440px] overflow-x-auto px-4 max-md:[scrollbar-width:none] md:px-10 max-md:[&::-webkit-scrollbar]:hidden"
         >
-          <ul className="flex min-w-max gap-1 md:gap-6">
+          <ul className="flex min-w-max gap-2 md:gap-3 md:py-3">
             {[{ id: "all" as const, name: "All", icon: null }, ...CATEGORIES].map((c) => {
               const isActive = active === c.id; // the applied filter
               const lit = highlight === c.id; // solid red tab
@@ -302,15 +302,9 @@ export function MenuBrowser() {
                     onClick={() => selectCategory(c.id)}
                     data-cursor="view"
                     data-cat={c.id}
-                    className={`flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-4 font-display text-[13px] uppercase tracking-wide transition-colors md:h-auto md:rounded-none md:border-b-[3px] md:px-0 md:py-3.5 md:text-sm ${
-                      lit
-                        ? "bg-brand text-white md:border-brand md:bg-transparent md:text-brand"
-                        : allOutline
-                          ? "text-brand ring-1 ring-inset ring-brand md:border-brand/30 md:ring-0"
-                          : "text-ink/80 hover:text-brand md:border-transparent"
-                    }`}
+                    className={`sticker-cta flex h-11 items-center gap-2 whitespace-nowrap px-4 font-display text-[13px] uppercase tracking-wide md:h-11 md:px-5 md:text-sm ${lit ? "is-lit" : ""} ${allOutline ? "font-semibold" : ""}`}
                   >
-                    {c.icon ? <FoodIcon name={c.icon} className="hidden h-7 w-7 md:block" /> : null}
+                    {c.icon ? <FoodIcon name={c.icon} className="hidden h-5 w-5 md:block" /> : null}
                     {c.name}
                     <span className="md:hidden">({COUNTS.get(c.id)})</span>
                   </button>

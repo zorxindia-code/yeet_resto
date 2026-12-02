@@ -12,6 +12,8 @@ type Props = Omit<ComponentProps<typeof Link>, "href"> & { href: string };
  *  - "/#about" or "#about" on the current page → smooth scroll (Lenis' anchor handler uses the
  *    same offset); Next's instant hash jump is prevented so the two don't fight.
  *  - "/" while already on "/" → smooth scroll to the top.
+ * A same-page click is a real navigation: it adds a history entry for its URL ("/#about", or "/" for
+ * Home) so back/forward work; scrolling afterwards only replaces the URL (lib/useActiveNav.ts).
  * Cross-page links behave exactly like next/link.
  */
 export function SmartLink({ href, onClick, ...rest }: Props) {
@@ -28,6 +30,11 @@ export function SmartLink({ href, onClick, ...rest }: Props) {
     if (path !== pathname || !instance) return;
 
     e.preventDefault();
+    const url = hashIndex >= 0 ? `${pathname}${href.slice(hashIndex)}` : pathname;
+    if (`${location.pathname}${location.hash}` !== url) window.history.pushState(null, "", url);
+    // The full-screen menu stops Lenis while open and starts it again once closed; starting resets
+    // any scroll begun in between. Start it now, so the menu's later start() is a no-op.
+    instance.start();
     if (hashIndex >= 0) {
       const target = document.getElementById(href.slice(hashIndex + 1));
       if (target) instance.scrollTo(target, { offset: HEADER_OFFSET, force: true });

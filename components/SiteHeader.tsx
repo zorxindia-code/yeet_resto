@@ -2,11 +2,25 @@
 
 import { SmartLink } from "@/components/SmartLink";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { NAV_LINKS, SITE } from "@/lib/site";
 import { FullscreenNavigation } from "@/components/FullscreenNavigation";
 import { useActiveNav } from "@/lib/useActiveNav";
 import { MediaImage } from "@/components/MediaImage";
+
+/**
+ * True when the page is red at this viewport height. Sections declare data-surface; "red-white" is the
+ * marquee, whose background is red above its middle and white below. No section there = white page.
+ */
+function isRedAt(y: number) {
+  for (const el of document.querySelectorAll<HTMLElement>("[data-surface]")) {
+    const r = el.getBoundingClientRect();
+    if (!r.height || y < r.top || y >= r.bottom) continue; // (hidden routes have no height)
+    const surface = el.dataset.surface;
+    return surface === "red" || (surface === "red-white" && y < r.top + r.height / 2);
+  }
+  return false;
+}
 
 /**
  * Desktop (lg+): a bar that adapts to the surface beneath it (sections declare
@@ -18,6 +32,8 @@ export function SiteHeader() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [compact, setCompact] = useState(false);
+  const [onRed, setOnRed] = useState(isHome); // the homepage opens on the red hero
+  const logoRef = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
   const active = useActiveNav();
 
@@ -28,16 +44,22 @@ export function SiteHeader() {
     const measure = () => {
       frame = 0;
       setCompact(window.scrollY > 60);
+      // Phones hide this logo (theirs sits on the white capsule, so it never changes).
+      const logo = logoRef.current?.getBoundingClientRect();
+      if (logo?.height) setOnRed(isRedAt(logo.top + logo.height * 0.85)); // where RESTO CAFÉ is
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(measure);
     };
     measure();
+    // The new page (or restored scroll position) can settle just after the route changes.
+    const late = window.setTimeout(measure, 400);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.clearTimeout(late);
       if (frame) cancelAnimationFrame(frame);
     };
   }, [pathname]);
@@ -73,7 +95,7 @@ export function SiteHeader() {
             </SmartLink>
             <SmartLink
               href={SITE.orderUrl}
-              className="flex h-11 items-center rounded-full bg-brand px-5 font-display text-sm uppercase tracking-wide text-white transition-colors active:bg-brand-deep"
+              className="sticker-cta flex h-11 items-center px-5 font-display text-sm uppercase tracking-wide"
             >
               Order
             </SmartLink>
@@ -84,17 +106,33 @@ export function SiteHeader() {
         <div className="pointer-events-auto hidden lg:block">
           <div className={`mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-10 transition-[padding] duration-300 ${solid ? "py-2.5" : "py-5"}`}>
             <SmartLink href="/" aria-label={`${SITE.name} — home`} className="shrink-0" data-cursor="view">
-              {/* Desktop-bar logo: phones (capsule header) never download it. */}
-              <MediaImage
-                skip="(max-width: 1023px)"
-                src="/brand/yeet-logo.png"
-                alt={SITE.name}
-                width={1080}
-                height={579}
-                loading="eager"
-                sizes="128px"
-                className={`w-auto transition-[height] duration-300 ${solid ? "h-11" : "h-14 xl:h-16"}`}
-              />
+              {/* Desktop-bar logo: phones (capsule header) never download it. Two stacked files that differ
+                  only in the RESTO CAFÉ lettering. The white-lettered one fades in over the original, which
+                  hides only once it is covered, so the wordmark never dips or flickers. */}
+              <span ref={logoRef} className="relative block">
+                <MediaImage
+                  skip="(max-width: 1023px)"
+                  src="/brand/yeet-logo.png"
+                  alt={SITE.name}
+                  width={1080}
+                  height={579}
+                  loading="eager"
+                  sizes="128px"
+                  className={`w-auto transition-[height,opacity] ${solid ? "h-11" : "h-14 xl:h-16"} ${
+                    onRed ? "opacity-0 [transition-delay:0s,300ms] [transition-duration:300ms,0s]" : "[transition-delay:0s,0s] [transition-duration:300ms,0s]"
+                  }`}
+                />
+                <MediaImage
+                  skip="(max-width: 1023px)"
+                  src="/brand/yeet-logo-on-red.png"
+                  alt=""
+                  width={1080}
+                  height={579}
+                  loading="eager"
+                  sizes="128px"
+                  className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${onRed ? "opacity-100" : "opacity-0"}`}
+                />
+              </span>
             </SmartLink>
 
             <nav
@@ -121,7 +159,7 @@ export function SiteHeader() {
             <SmartLink
               href={SITE.orderUrl}
               data-cursor="EXPLORE"
-              className={`shrink-0 px-[clamp(1.4rem,2.4vw,2.25rem)] py-3 font-display text-base uppercase tracking-wide text-brand transition-transform duration-300 hover:-translate-y-0.5 ${capsule}`}
+              className="sticker-cta shrink-0 px-[clamp(1.4rem,2.4vw,2.25rem)] py-3 font-display text-base uppercase tracking-wide"
             >
               Order now
             </SmartLink>

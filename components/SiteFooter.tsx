@@ -1,116 +1,57 @@
 "use client";
 
-import { SmartLink } from "@/components/SmartLink";
-import { NAV_LINKS, SITE } from "@/lib/site";
+import Image from "next/image";
+import dynamic from "next/dynamic";
+import { SITE } from "@/lib/site";
+import { FOOTER_ICONS } from "@/lib/assets";
 import { useLenis } from "@/components/SmoothScrollProvider";
 import { PendingLink } from "@/components/PendingLink";
-import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
 
-// Same height as the playground canvas, so mounting it later causes no layout shift.
-const CANVAS_SIZE = "h-[min(82svh,780px)] min-h-[600px] md:min-h-[680px]";
-function PlaygroundSpacer() {
-  return <div aria-hidden="true" className={`paper-texture bg-white ${CANVAS_SIZE}`} />;
-}
+// The game's interaction code loads with the footer chunk only; its markup still renders on the server.
+const ThanksGame = dynamic(() => import("@/components/ThanksGame").then((m) => m.ThanksGame));
 
-// The sticker playground (and GSAP Draggable) only loads once the footer is near the viewport.
-const StickerPlayground = dynamic(() => import("@/components/StickerPlayground").then((m) => m.StickerPlayground), {
-  ssr: false,
-  loading: PlaygroundSpacer,
-});
+const SOCIAL = [
+  { label: "WhatsApp", href: SITE.whatsappUrl, icon: FOOTER_ICONS.whatsapp },
+  { label: "Instagram", href: SITE.instagramUrl, icon: FOOTER_ICONS.instagram },
+  { label: "Facebook", href: SITE.facebookUrl, icon: FOOTER_ICONS.facebook },
+];
 
-function LazyPlayground() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setNear(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "800px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return <div ref={ref}>{near ? <StickerPlayground /> : <PlaygroundSpacer />}</div>;
-}
-
+/**
+ * The last screen: the THANKS sticker game and the footer strip in one red section of about one
+ * viewport (game area about 80%, footer strip about 20%), with a static zigzag paper-cut top edge.
+ * Short screens or zoom let it grow instead of clipping (min-height, not height).
+ */
 export function SiteFooter() {
   const lenis = useLenis();
 
   return (
-    <footer>
-      <LazyPlayground />
+    <footer data-surface="red" className="surface-red relative flex min-h-[100svh] flex-col pb-[env(safe-area-inset-bottom)]">
+      {/* Zigzag paper-cut edge, drawn over the bottom of the previous section */}
+      <div aria-hidden="true" className="zigzag-edge pointer-events-none absolute inset-x-0 bottom-[calc(100%-1px)]" />
 
-      {/* Functional content sits outside the draggable layer */}
-      <div data-surface="red" className="surface-red paper-texture relative z-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-20 md:pb-14 md:pt-28">
-        <div className="mx-auto grid grid-cols-[minmax(0,1fr)] max-w-[1440px] gap-12 px-5 md:grid-cols-12 md:px-10">
-          <nav aria-label="Footer" className="md:col-span-4">
-            <h2 className="font-display text-sm uppercase tracking-[0.2em] text-white">Explore</h2>
-            <ul className="mt-4 flex flex-col gap-2 font-display text-3xl uppercase">
-              {NAV_LINKS.map((item) => (
-                <li key={item.label}>
-                  <SmartLink href={item.href} className="inline-block py-0.5 hover:underline underline-offset-4">
-                    {item.label}
-                  </SmartLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
+      <div className="relative flex min-h-[18rem] flex-1 flex-col">
+        <ThanksGame />
+        <button
+          type="button"
+          onClick={() => (lenis?.current ? lenis.current.scrollTo(0, { duration: 1.4 }) : window.scrollTo({ top: 0, behavior: "smooth" }))}
+          aria-label="Back to top"
+          className="absolute bottom-[3%] right-[1.2%] z-10 w-[clamp(64px,7vw,124px)] rounded-full transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <Image src={FOOTER_ICONS.backToTop.src} alt="" width={FOOTER_ICONS.backToTop.width} height={FOOTER_ICONS.backToTop.height} unoptimized className="h-auto w-full" />
+        </button>
+      </div>
 
-          <div className="md:col-span-4">
-            <h2 className="font-display text-sm uppercase tracking-[0.2em] text-white">Visit & contact</h2>
-            <ul className="mt-4 space-y-2 font-body text-base">
-              <li>{SITE.address}</li>
-              <li>{SITE.hours}</li>
-              <li>
-                {SITE.phone ? <a href={`tel:${SITE.phone.replace(/\s/g, "")}`} className="underline underline-offset-4">{SITE.phone}</a> : "Phone number TBC"}
-              </li>
-              <li>
-                {SITE.email ? <a href={`mailto:${SITE.email}`} className="underline underline-offset-4">{SITE.email}</a> : "Email TBC"}
-              </li>
-            </ul>
-          </div>
-
-          <div className="flex flex-col gap-6 md:col-span-4 md:items-end">
-            <div>
-              <h2 className="font-display text-sm uppercase tracking-[0.2em] text-white">Follow the gang</h2>
-              <ul className="mt-4 flex gap-3 font-display text-base uppercase">
-                <li>
-                  <PendingLink href={SITE.instagramUrl} className="sticker-cta inline-block border-2 border-white bg-white px-5 py-2.5 text-brand">Instagram</PendingLink>
-                </li>
-                <li>
-                  <PendingLink href={SITE.tiktokUrl} className="sticker-cta inline-block border-2 border-white px-5 py-2.5">TikTok</PendingLink>
-                </li>
-              </ul>
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                lenis?.current
-                  ? lenis.current.scrollTo(0, { duration: 1.4 })
-                  : window.scrollTo({ top: 0, behavior: "smooth" })
-              }
-              className="sticker-cta sticker-label inline-flex items-center gap-2 bg-white px-6 py-3 text-lg text-brand"
-              data-cursor="explore"
-            >
-              <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 19V5M6 11l6-6 6 6" />
-              </svg>
-              Back to top
-            </button>
-          </div>
-        </div>
-
-        <div className="mx-auto mt-14 flex max-w-[1440px] flex-col gap-2 border-t border-white/25 px-5 pt-6 font-body text-sm text-white md:flex-row md:justify-between md:px-10">
-          <p>© {SITE.name}. All rights reserved.</p>
-          <p>Placeholder footer details: replace before launch.</p>
-        </div>
+      <div className="border-t border-white/40">
+        <ul className="fluid-container flex justify-center gap-[clamp(1.25rem,3.7vw,4.5rem)] py-[clamp(1rem,4.7svh,3rem)] md:justify-end md:pr-[3%]">
+          {SOCIAL.map((s) => (
+            <li key={s.label}>
+              <PendingLink href={s.href} className="block w-[clamp(46px,4.6vw,84px)] rounded-full transition-transform duration-300 hover:-translate-y-0.5">
+                <Image src={s.icon.src} alt="" width={s.icon.width} height={s.icon.height} unoptimized className="h-auto w-full" />
+                <span className="sr-only">{s.label}</span>
+              </PendingLink>
+            </li>
+          ))}
+        </ul>
       </div>
     </footer>
   );

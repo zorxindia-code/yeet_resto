@@ -73,7 +73,6 @@ export function ContactSection() {
               {SITE.email ? <a href={`mailto:${SITE.email}`} className="underline underline-offset-4">{SITE.email}</a> : "TBC"}
             </Row>
           </ul>
-          <p className="mt-6 font-body text-xs text-ink/55">Placeholder details: add the confirmed address, hours and links in lib/site.ts (or the NEXT_PUBLIC_* variables).</p>
         </div>
 
         <div>

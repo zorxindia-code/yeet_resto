@@ -48,7 +48,7 @@ export function ComboPromo() {
           <SmartLink
             href="/menu?cat=strips-meals"
             data-cursor="explore"
-            className="mt-7 inline-flex h-12 items-center rounded-full bg-white px-6 font-display text-sm uppercase tracking-wide text-brand"
+            className="sticker-cta mt-7 inline-flex h-12 items-center px-6 font-display text-sm uppercase tracking-wide"
           >
             See the meals
           </SmartLink>

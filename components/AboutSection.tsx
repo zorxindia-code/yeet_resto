@@ -12,7 +12,6 @@ export function AboutSection() {
         <p className="mx-auto mt-8 max-w-[36ch] font-body text-[clamp(1.15rem,1.7vw,1.6rem)] leading-relaxed text-ink/85">
           A loud little café for big bites, crunchy sides and good company. Come hungry, leave happy.
         </p>
-        <p className="mt-4 font-body text-xs text-ink/55">Sample copy until the real YEET story is supplied.</p>
       </div>
     </section>
   );

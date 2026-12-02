@@ -20,7 +20,7 @@ npm run assets     # prepare image assets (scripts/assets.manifest.mjs); add -- 
 
 | Route   | What it is |
 | ------- | ---------- |
-| `/`     | Homepage: loading sticker → hero → tilted yellow marquee → About → WE SERVE food stickers → (phones: combo promo) → STORE (polaroid prints) → testimonials → contact → sticker playground footer. All section boundaries are straight (no wave transitions) |
+| `/`     | Homepage: loading sticker → hero → tilted yellow marquee → About → WE SERVE food stickers → (phones: combo promo) → STORE (polaroid prints) → testimonials → contact → THANKS sticker game + footer (one screen). All section boundaries are straight (no wave transitions) |
 | `/menu` | Fully prerendered menu grouped by category: sticky category tabs, search (names, ingredients, sizes, flavours), product dialog with sizes, flavours and extras. Deep links: `/menu?cat=smash-burgers` (`zinger-burgers`, `wings`, `loaded-fries`, `zinger-wraps`, `strips-meals`, `fries-sides`, `refreshments`, `kids-meals`) |
 
 ## Replacing placeholders
@@ -62,6 +62,7 @@ NEXT_PUBLIC_DIRECTIONS_URL
 NEXT_PUBLIC_WHATSAPP_URL
 NEXT_PUBLIC_INSTAGRAM_URL
 NEXT_PUBLIC_TIKTOK_URL
+NEXT_PUBLIC_FACEBOOK_URL
 ```
 
 ## Asset preparation
@@ -83,8 +84,9 @@ NEXT_PUBLIC_TIKTOK_URL
 - Homepage loader (`components/StickerLoader.tsx`): the supplied YEET loading sticker (`public/icons/loading` → prepared WebP in `public/images/loading`) slaps onto the brand red (CSS, from the first paint), then flips Biting ↔ Love every 130 ms (one GSAP loop of instant frame swaps: no fade, easing or scaling) while SILICONE and the hero image load (at least two frames, 4 s fallback). The loop stops on whichever icon is showing and that sticker peels away downward (flap drawn in the icon's own silhouette) while the red sheet slides down to reveal the page. It plays on the first homepage visit of a session and on reloads; other pages opened directly get no loader, and in-app navigations use a short red-sheet wipe (`app/template.tsx`).
 - Homepage scroll position: the loader restores it after the pinned sections exist (the browser's own restoration ran before the pins added their scroll length, so desktop reloads came back in an earlier section). Reloads and back/forward return to the saved position, a fresh visit starts at the top, and a `#hash` lands on its section. Covered by `tests/e2e/navigation.spec.ts`.
 - `prefers-reduced-motion` shows the loader's sticker still until the page is ready (no slap, spin or peel) and skips entrance animations, pins and the marquee. All content stays visible.
+- WE SERVE (`components/WeServeSection.tsx`): pins once it fills the screen; scrolling slaps the pairs on in order (BURGER → FRIES → WINGS → JUICE) and the finished composition holds before the pin releases. Then, scrubbed to the scroll (no extra pin), the stickers lift a corner, peel over with their light backing showing at the 50/50 point between WE SERVE and the next section, and fall through that section and off the bottom of the screen. Scrolling up plays it all back. Peel backing and contact shadow are CSS masks of the same PNGs (`.peel-*` in `app/globals.css`).
 - Entrance animations use `fromTo` on wrapper elements without CSS transitions, so they never fight hover transitions.
 - The hero burger is the LCP image: it loads eagerly at high priority and is never hidden with opacity.
-- The footer sticker playground (and GSAP Draggable) is lazy-loaded when it nears the viewport.
+- Footer (`components/SiteFooter.tsx` + `components/ThanksGame.tsx`, on every page): one red screen with a static zigzag top edge, the white THANKS word under the supplied GAME stickers (`public/icons/GAME` → `public/images/thanks`), Back to top and the WhatsApp / Instagram / Facebook icons (`public/icons/footer` → `public/images/footer`; pending until the `NEXT_PUBLIC_*_URL` values are set). Hover (mouse), tap (touch) or Enter/Space (keyboard) peels a sticker off once; hit testing uses each PNG's silhouette, so only the uppermost visible sticker reacts. Nothing runs until a sticker is peeled.
 # yeet_resto
 # yeet_resto
