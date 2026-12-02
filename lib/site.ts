@@ -11,7 +11,6 @@ export const SITE = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com",
   tagline: "Big bites. Bold flavours. Good moods.",
   // PLACEHOLDER — replace with real values
-  address: "PLACEHOLDER — add street address",
   hours: "PLACEHOLDER — add opening hours",
   // Pending client details: null until supplied (shown as "TBC", not as a dead tel:/mailto: link).
   phone: configured(process.env.NEXT_PUBLIC_PHONE),
@@ -19,13 +18,34 @@ export const SITE = {
   // Until an ordering link exists, "Order" buttons open the menu.
   orderUrl: configured(process.env.NEXT_PUBLIC_ORDER_URL) ?? "/menu",
   orderConfigured: configured(process.env.NEXT_PUBLIC_ORDER_URL) !== null,
-  mapsUrl: configured(process.env.NEXT_PUBLIC_MAPS_URL),
-  directionsUrl: configured(process.env.NEXT_PUBLIC_DIRECTIONS_URL),
   whatsappUrl: configured(process.env.NEXT_PUBLIC_WHATSAPP_URL),
   instagramUrl: configured(process.env.NEXT_PUBLIC_INSTAGRAM_URL),
   tiktokUrl: configured(process.env.NEXT_PUBLIC_TIKTOK_URL),
   facebookUrl: configured(process.env.NEXT_PUBLIC_FACEBOOK_URL),
 } as const;
+
+/**
+ * The branches, as given by the client; the first one is selected by default. `mapQuery` is what Google
+ * Maps shows: only the area for now. When the client sends the exact place, put its full address (or
+ * "lat,lng") in `mapQuery` and its link in `directionsUrl`: "View Area" then becomes "Get Directions".
+ */
+export type Branch = { id: string; name: string; address: string; mapQuery: string; directionsUrl: string | null };
+export const BRANCHES: readonly [Branch, ...Branch[]] = [
+  {
+    id: "jvt",
+    name: "Jumeirah Village Triangle",
+    address: "Jumeirah Village Triangle (JVT), Dubai, United Arab Emirates",
+    mapQuery: "Jumeirah Village Triangle, Dubai, United Arab Emirates",
+    directionsUrl: null,
+  },
+  {
+    id: "al-barsha",
+    name: "Al Barsha",
+    address: "Al Barsha, Dubai, United Arab Emirates",
+    mapQuery: "Al Barsha, Dubai, United Arab Emirates",
+    directionsUrl: null,
+  },
+];
 
 /**
  * Navigation, in display order. `spy` is the homepage section that makes a link active while it is

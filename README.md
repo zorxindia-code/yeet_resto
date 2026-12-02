@@ -33,7 +33,8 @@ Everything marked *placeholder* on the site is meant to be swapped. None of it c
 | Menu photos (cut out of the client's menu poster) | `public/images/menu/<section>/<slug>.webp`, referenced from `lib/menu.ts` |
 | Hero cutouts, reveal photo, lifestyle and gallery photos | `lib/assets.ts` (files in `public/images/…`) |
 | Photo credits for the current demo photography | `public/images/CREDITS.md` |
-| Address, hours, phone, email, order/maps/WhatsApp/social links | `lib/site.ts`, or the `NEXT_PUBLIC_*` env vars it reads |
+| Branches (name, address, map area, directions link) | `BRANCHES` in `lib/site.ts` |
+| Hours, phone, email, order/WhatsApp/social links | `lib/site.ts`, or the `NEXT_PUBLIC_*` env vars it reads |
 | Offers | `components/OffersSection.tsx` |
 | Brand story copy | `components/BrandExperience.tsx` |
 
@@ -57,8 +58,6 @@ NEXT_PUBLIC_SITE_URL       # canonical URL for metadata
 NEXT_PUBLIC_ORDER_URL      # "Order now" buttons (defaults to /menu; the product dialog shows "link coming soon")
 NEXT_PUBLIC_PHONE          # shown as "Phone number TBC" until set
 NEXT_PUBLIC_EMAIL          # shown as "Email TBC" until set
-NEXT_PUBLIC_MAPS_URL
-NEXT_PUBLIC_DIRECTIONS_URL
 NEXT_PUBLIC_WHATSAPP_URL
 NEXT_PUBLIC_INSTAGRAM_URL
 NEXT_PUBLIC_TIKTOK_URL

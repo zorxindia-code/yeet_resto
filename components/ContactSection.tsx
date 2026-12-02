@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
-import { SITE } from "@/lib/site";
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { BRANCHES, SITE } from "@/lib/site";
 import { StickerButton } from "@/components/StickerButton";
 import { PendingLink } from "@/components/PendingLink";
 
@@ -49,10 +51,12 @@ function Row({ icon, label, children }: { icon: ReactNode; label: string; childr
 
 /**
  * CONTACT: details on the left (about 40%), the map on the right (about 60%); stacked on phones.
- * Every business detail comes from lib/site.ts. Unconfirmed ones show as "TBC" or a pending link,
- * never as invented information, and the map stays a labelled placeholder until the location is set.
+ * The branch buttons switch the address and the map (BRANCHES in lib/site.ts). Every other detail comes
+ * from SITE; unconfirmed ones show as "TBC" or a pending link, never as invented information.
  */
 export function ContactSection() {
+  const [branch, setBranch] = useState(BRANCHES[0]);
+  const query = encodeURIComponent(branch.mapQuery);
   return (
     <section id="contact" data-surface="white" aria-labelledby="contact-title" className="grid-paper pb-[clamp(4.5rem,8vw,10rem)] pt-[clamp(3rem,5vw,6rem)]">
       <div className="fluid-container grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start md:gap-[5cqi]">
@@ -60,8 +64,21 @@ export function ContactSection() {
           <h2 id="contact-title" className="font-display text-[clamp(2.6rem,5.5cqi,7.5rem)] uppercase leading-none text-brand">
             Contact
           </h2>
+          <div role="group" aria-label="Choose a branch" className="mt-[clamp(1.25rem,2cqi,2.5rem)] flex flex-wrap gap-3">
+            {BRANCHES.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                aria-pressed={b.id === branch.id}
+                onClick={() => setBranch(b)}
+                className="sticker-cta min-h-11 px-[1.3em] py-[0.6em] font-display text-[clamp(0.9rem,1.1cqi,1.4rem)] uppercase leading-tight tracking-wide"
+              >
+                {b.name}
+              </button>
+            ))}
+          </div>
           <ul className="mt-[clamp(1.5rem,2.5cqi,3.5rem)] space-y-[clamp(1rem,1.6cqi,2rem)]">
-            <Row icon={ICONS.pin} label="Address">{SITE.address}</Row>
+            <Row icon={ICONS.pin} label="Address"><span aria-live="polite">{branch.address}</span></Row>
             <Row icon={ICONS.clock} label="Opening hours">{SITE.hours}</Row>
             <Row icon={ICONS.phone} label="Phone">
               {SITE.phone ? <a href={`tel:${SITE.phone.replace(/\s/g, "")}`} className="underline underline-offset-4">{SITE.phone}</a> : "TBC"}
@@ -76,24 +93,31 @@ export function ContactSection() {
         </div>
 
         <div>
-          {/* Map area. No confirmed location yet: a clearly labelled placeholder, never a wrong pin. */}
-          <div
-            role="img"
-            aria-label="Map placeholder. The map appears here once the location is confirmed."
-            className="relative flex aspect-[16/10] w-full flex-col items-center justify-center border border-ink/40 bg-white p-6 text-center"
-          >
-            {ICONS.pin}
-            <p className="mt-3 font-display text-xl uppercase text-brand">Map coming soon</p>
-            <p className="mt-1 max-w-xs font-body text-sm text-ink/60">The Google Map goes here once the address is confirmed.</p>
+          {/* Area-level map until the exact pins arrive. A new key per branch swaps the frame instead of
+              navigating it, so switching never adds a step to the browser's Back button. */}
+          <div className="relative aspect-[16/10] w-full border border-ink/40 bg-white">
+            <iframe
+              key={branch.id}
+              title={`Map of ${branch.mapQuery}`}
+              src={`https://www.google.com/maps?q=${query}&z=14&output=embed`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              className="absolute inset-0 h-full w-full"
+            />
           </div>
           <div className="mt-6 flex flex-wrap gap-3 max-md:grid max-md:grid-cols-2">
-            <StickerButton href={SITE.directionsUrl} variant="secondary" surface="white" cursor="EXPLORE" className="text-[clamp(1.05rem,1.5cqi,1.9rem)]! px-[1.6em]! py-[0.8em]! max-md:px-2!">
-              Directions
+            <StickerButton
+              href={branch.directionsUrl ?? `https://www.google.com/maps/search/?api=1&query=${query}`}
+              ariaLabel={`${branch.directionsUrl ? "Get directions to" : "View area:"} ${branch.name} (opens in a new tab)`}
+              variant="secondary"
+              surface="white"
+              cursor="EXPLORE"
+              className="text-[clamp(1.05rem,1.5cqi,1.9rem)]! px-[1.6em]! py-[0.8em]! max-md:px-2!"
+            >
+              {branch.directionsUrl ? "Get Directions" : "View Area"}
             </StickerButton>
-            <StickerButton href={SITE.mapsUrl} variant="secondary" surface="white" cursor="EXPLORE" className="text-[clamp(1.05rem,1.5cqi,1.9rem)]! px-[1.6em]! py-[0.8em]! max-md:px-2!">
-              Google Maps
-            </StickerButton>
-            <StickerButton href={SITE.orderUrl} surface="white" className="text-[clamp(1.05rem,1.5cqi,1.9rem)]! px-[1.6em]! py-[0.8em]! max-md:col-span-2">
+            <StickerButton href={SITE.orderUrl} surface="white" className="text-[clamp(1.05rem,1.5cqi,1.9rem)]! px-[1.6em]! py-[0.8em]! max-md:px-2!">
               Order now
             </StickerButton>
           </div>
