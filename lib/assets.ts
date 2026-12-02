@@ -8,11 +8,13 @@
 type Cutout = { src: string; width: number; height: number; alt: string };
 
 export const PHOTOS = {
+  /** The client's hero composition (one transparent picture; the original PNG is kept beside the WebP). */
   hero: {
-    burger: { src: "/images/food/cutouts/burger.webp", width: 916, height: 646, alt: "Cheeseburger with tomato, cheese and crisp lettuce" },
-    drumstick: { src: "/images/food/cutouts/drumstick.webp", width: 1000, height: 503, alt: "Crispy fried chicken drumstick" },
-    fries: { src: "/images/food/cutouts/fries.webp", width: 740, height: 633, alt: "Cup of golden fries with herbs" },
-  } satisfies Record<string, Cutout>,
+    src: "/images/hero/food-composition.webp",
+    width: 1447,
+    height: 1087,
+    alt: "Cheeseburger, fries, chicken wrap, chicken wings and orange juice",
+  } satisfies Cutout,
   /** Mobile-only full-bleed photography (the hero uses the cutouts on every screen). */
   mobile: {
     menu: { src: "/images/lifestyle/crew.webp", alt: "Friends sharing burgers and fries around a table", position: "50% 50%" },

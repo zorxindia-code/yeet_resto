@@ -51,7 +51,7 @@ function Row({ icon, label, children }: { icon: ReactNode; label: string; childr
 
 /**
  * CONTACT: details on the left (about 40%), the map on the right (about 60%); stacked on phones.
- * The branch buttons switch the address and the map (BRANCHES in lib/site.ts). Every other detail comes
+ * The branch buttons switch the address, opening hours and map (BRANCHES in lib/site.ts). Every other detail comes
  * from SITE; unconfirmed ones show as "TBC" or a pending link, never as invented information.
  */
 export function ContactSection() {
@@ -79,7 +79,7 @@ export function ContactSection() {
           </div>
           <ul className="mt-[clamp(1.5rem,2.5cqi,3.5rem)] space-y-[clamp(1rem,1.6cqi,2rem)]">
             <Row icon={ICONS.pin} label="Address"><span aria-live="polite">{branch.address}</span></Row>
-            <Row icon={ICONS.clock} label="Opening hours">{SITE.hours}</Row>
+            <Row icon={ICONS.clock} label="Opening hours"><span aria-live="polite">{branch.hours}</span></Row>
             <Row icon={ICONS.phone} label="Phone">
               {SITE.phone ? <a href={`tel:${SITE.phone.replace(/\s/g, "")}`} className="underline underline-offset-4">{SITE.phone}</a> : "TBC"}
             </Row>

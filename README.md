@@ -31,10 +31,11 @@ Everything marked *placeholder* on the site is meant to be swapped. None of it c
 | ---- | ----- |
 | Menu (the client's real menu in AED: 31 items in 9 categories, with sizes, flavours, extras and open questions in `toConfirm`) | `lib/menu.ts`, the single source for the homepage and `/menu` |
 | Menu photos (cut out of the client's menu poster) | `public/images/menu/<section>/<slug>.webp`, referenced from `lib/menu.ts` |
-| Hero cutouts, reveal photo, lifestyle and gallery photos | `lib/assets.ts` (files in `public/images/…`) |
+| Hero food picture (client-supplied, `public/images/hero`), lifestyle and gallery photos | `lib/assets.ts` (files in `public/images/…`) |
 | Photo credits for the current demo photography | `public/images/CREDITS.md` |
-| Branches (name, address, map area, directions link) | `BRANCHES` in `lib/site.ts` |
-| Hours, phone, email, order/WhatsApp/social links | `lib/site.ts`, or the `NEXT_PUBLIC_*` env vars it reads |
+| About copy (temporary, pending client approval) | `lib/about.ts` |
+| Branches (name, address, opening hours, map area, directions link) | `BRANCHES` in `lib/site.ts` |
+| Phone, email, order/WhatsApp/social links | `lib/site.ts`, or the `NEXT_PUBLIC_*` env vars it reads |
 | Offers | `components/OffersSection.tsx` |
 | Brand story copy | `components/BrandExperience.tsx` |
 
@@ -47,7 +48,7 @@ labelled "Photo coming soon" placeholder. Replace a file in `public/images/menu/
 `width`/`height` in `lib/menu.ts`; several photos also need replacing because the cups and cartons carry another brand's
 crown logo (see `imageNote` in `lib/menu.ts`).
 
-**Hero cutouts, the reveal photo, lifestyle and gallery photos** are still **temporary CC0 stand-ins** (StockSnap and
+**Lifestyle and gallery photos** are still **temporary CC0 stand-ins** (StockSnap and
 rawpixel via Openverse), served as AVIF/WebP by `next/image`. Swap in YEET's own photography before launch; see
 `public/images/CREDITS.md`.
 

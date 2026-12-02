@@ -44,13 +44,11 @@ test.describe("hero first screen", () => {
             header,
             vh: window.innerHeight,
             type: r("[data-enter='type']").top,
-            logo: r("[data-enter='sticker']").top,
-            bottoms: ["[data-enter='burger']", "[data-enter='chicken']", "[data-enter='fries']"].map((s) => r(s).bottom),
+            bottoms: ["[data-enter='food']"].map((s) => r(s).bottom),
             overflow: document.documentElement.scrollWidth - window.innerWidth,
           };
         });
         expect(art.type).toBeGreaterThanOrEqual(art.header);
-        expect(art.logo).toBeGreaterThanOrEqual(art.header);
         for (const bottom of art.bottoms) expect(bottom).toBeLessThanOrEqual(art.vh + 1);
         expect(art.overflow).toBe(0);
       });
@@ -79,7 +77,7 @@ test.describe("hero first screen", () => {
           return {
             vw: window.innerWidth, vh: window.innerHeight, hero: box(hero).b,
             header: Math.max(...Array.from(document.querySelectorAll("header > div > div")).map((d) => d.getBoundingClientRect()).filter((b) => b.height > 0).map((b) => b.bottom)),
-            food: ["burger", "chicken", "fries"].map((n) => box(hero.querySelector(`[data-enter='${n}'] img`)!)),
+            food: ["food"].map((n) => box(hero.querySelector(`[data-enter='${n}'] img`)!)),
             title: box(hero.querySelector("h1")!),
             buttons: Array.from(hero.querySelectorAll(".sticker-cta")).map(box),
             overflow: document.documentElement.scrollWidth - window.innerWidth,
@@ -105,13 +103,13 @@ test.describe("hero first screen", () => {
     await page.goto("/");
     await loaderDone(page);
     await page.waitForTimeout(2600);
-    await page.locator("[data-enter='burger']").tap();
+    await page.locator("[data-cursor='BITE ME']").tap();
     const badge = page.locator("[data-cursor='BITE ME']").getByText("Bite me");
     await expect(badge).toBeVisible();
     await expect(badge).toBeHidden({ timeout: 3000 });
   });
 
-  test("annotations are gone; the outlined YEET and the desktop logo sticker are kept", async ({ page, isMobile }) => {
+  test("annotations are gone; the outlined YEET is kept, without the logo sticker or icons", async ({ page }) => {
     await page.goto("/");
     const hero = page.locator("section[aria-labelledby='hero-title']");
     // "Big bite!" exactly: the tagline legitimately says "Big bites."
@@ -119,7 +117,6 @@ test.describe("hero first screen", () => {
     await expect(hero.locator("[data-enter='arrow'], [data-enter='note']")).toHaveCount(0);
     await loaderDone(page);
     await expect(hero.locator("[data-enter='type']")).toBeVisible();
-    // The logo sticker is part of the desktop layout only (the mobile nav already shows the logo).
-    await expect(hero.locator("[data-enter='sticker'] img")).toBeVisible({ visible: !isMobile });
+    await expect(hero.locator("[data-enter='sticker'], [data-float]")).toHaveCount(0);
   });
 });

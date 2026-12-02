@@ -10,8 +10,6 @@ export const SITE = {
   name: "YEET RESTO CAFÉ",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com",
   tagline: "Big bites. Bold flavours. Good moods.",
-  // PLACEHOLDER — replace with real values
-  hours: "PLACEHOLDER — add opening hours",
   // Pending client details: null until supplied (shown as "TBC", not as a dead tel:/mailto: link).
   phone: configured(process.env.NEXT_PUBLIC_PHONE),
   email: configured(process.env.NEXT_PUBLIC_EMAIL),
@@ -29,12 +27,13 @@ export const SITE = {
  * Maps shows: only the area for now. When the client sends the exact place, put its full address (or
  * "lat,lng") in `mapQuery` and its link in `directionsUrl`: "View Area" then becomes "Get Directions".
  */
-export type Branch = { id: string; name: string; address: string; mapQuery: string; directionsUrl: string | null };
+export type Branch = { id: string; name: string; address: string; hours: string; mapQuery: string; directionsUrl: string | null };
 export const BRANCHES: readonly [Branch, ...Branch[]] = [
   {
     id: "jvt",
     name: "Jumeirah Village Triangle",
     address: "Jumeirah Village Triangle (JVT), Dubai, United Arab Emirates",
+    hours: "5:30 AM – 12:00 AM (Midnight)",
     mapQuery: "Jumeirah Village Triangle, Dubai, United Arab Emirates",
     directionsUrl: null,
   },
@@ -42,6 +41,7 @@ export const BRANCHES: readonly [Branch, ...Branch[]] = [
     id: "al-barsha",
     name: "Al Barsha",
     address: "Al Barsha, Dubai, United Arab Emirates",
+    hours: "Open 24 Hours",
     mapQuery: "Al Barsha, Dubai, United Arab Emirates",
     directionsUrl: null,
   },
