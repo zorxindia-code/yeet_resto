@@ -111,30 +111,6 @@ html.lenis, html.lenis body { height: auto; }
 .sticker-cta:hover { transform: translateY(-2px) rotate(-1.5deg); }
 .sticker-cta:active { transform: translateY(1px) scale(0.98); }
 
-/* THANKS game peel-off. The flap folds about its hinge corner (axis and origin set per sticker); the
-   front face hides once it turns over and the backing (the sticker's own silhouette, light grey and
-   shaded towards the fold like curled paper) shows instead. The contact shadow is the same silhouette. */
-.peel-flap {
-  transform-style: preserve-3d;
-  transform: rotate3d(var(--peel-x, -1), var(--peel-y, -1), 0, calc(var(--peel, 0) * 1deg));
-}
-.peel-face { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.peel-back,
-.peel-shadow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  -webkit-mask: var(--peel-src, linear-gradient(transparent, transparent)) center / 100% 100% no-repeat;
-  mask: var(--peel-src, linear-gradient(transparent, transparent)) center / 100% 100% no-repeat;
-}
-.peel-back {
-  background: linear-gradient(160deg, #fbfbfa 0%, #ecebe8 55%, #cfcdc9 100%);
-  transform: translateZ(-1px) rotateY(180deg) scaleX(-1); /* just behind the front (no depth fighting) */
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-}
-.peel-shadow { background: rgba(70, 0, 0, 0.6); opacity: 0; visibility: hidden; }
-
 /* White die-cut halo pass for SVG layers (CSS beats presentation attributes) */
 .layer-halo, .layer-halo * {
   fill: #fff !important;
