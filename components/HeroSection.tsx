@@ -57,7 +57,6 @@ export function HeroSection() {
       intro
         .fromTo(q("[data-word]"), { yPercent: 110, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 0.9, stagger: 0.08 })
         .fromTo(q("[data-enter='type']"), { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 1.2 }, 0)
-        .fromTo(q("[data-enter='shadow']"), { opacity: 0, scaleX: 0.5 }, { opacity: 1, scaleX: 1, duration: 1 }, 0.15)
         // Transform only: the food is the LCP image, so it is never hidden with opacity.
         .fromTo(
           q("[data-enter='food']"),
@@ -164,14 +163,6 @@ export function HeroSection() {
                 </span>
               </div>
             </div>
-
-            {/* Contact shadow */}
-            <div
-              aria-hidden="true"
-              data-enter="shadow"
-              className="absolute bottom-[0.5%] left-[6%] z-[1] h-[11%] w-[84%]"
-              style={{ background: "radial-gradient(closest-side, rgba(70,0,0,0.55), rgba(70,0,0,0))" }}
-            />
 
             {/* The food: one picture, the focal point and LCP image. Hovering or tapping its burger nudges it all. */}
             <div data-depth="12" className="absolute bottom-0 left-0 z-[2] w-full">

@@ -10,7 +10,7 @@ type Cutout = { src: string; width: number; height: number; alt: string };
 export const PHOTOS = {
   /** The client's hero composition (one transparent picture; the original PNG is kept beside the WebP). */
   hero: {
-    src: "/images/hero/food-composition.webp",
+    src: "/images/hero/food-composition-clean.webp",
     width: 1447,
     height: 1087,
     alt: "Cheeseburger, fries, chicken wrap, chicken wings and orange juice",
