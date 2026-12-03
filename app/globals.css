@@ -143,6 +143,43 @@ html.lenis, html.lenis body { height: auto; }
   stroke-linejoin: round;
 }
 
+/* STORE prints: Sticker Lift & Tilt. GSAP moves the wrapper ([data-print]); this moves the print inside it.
+   The top-right corner turns up: the print is clipped along the crease and the folded-over triangle
+   (brand yellow) grows from the corner with the same timing, so the two always meet. The clip
+   reaches 2px past the print to keep its hairline edge. Times below are the return; the lift is slower. */
+.store-print {
+  --corner: clamp(18px, 2.2cqi, 36px);
+  clip-path: polygon(-2px -2px, calc(100% + 2px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% + 2px), -2px calc(100% + 2px));
+  transition: transform 180ms var(--ease-sticker), clip-path 180ms var(--ease-sticker);
+}
+.store-print-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--corner);
+  height: var(--corner);
+  background: linear-gradient(45deg, var(--color-sun) 25%, color-mix(in srgb, var(--color-sun) 86%, #b87a00) 50%);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  transform: scale(0);
+  transform-origin: 100% 0;
+  transition: transform 180ms var(--ease-sticker);
+  pointer-events: none;
+}
+[data-print]:is([data-lifted], :focus-visible) { z-index: 1; } /* above its neighbours (grid/flex item) */
+[data-print]:is([data-lifted], :focus-visible) .store-print {
+  transform: translateY(-6px) rotate(var(--tilt)) scale(1.03);
+  clip-path: polygon(-2px -2px, calc(100% - var(--corner) - 2px) -2px, calc(100% + 2px) calc(var(--corner) + 2px), calc(100% + 2px) calc(100% + 2px), -2px calc(100% + 2px));
+  transition-duration: 240ms;
+}
+[data-print]:is([data-lifted], :focus-visible) .store-print-corner { transform: none; transition-duration: 240ms; }
+/* Phones: the swipe row clips its sides, so a lifted end print also moves inwards, clear of that edge. */
+@media (max-width: 767.98px) {
+  [data-print]:is([data-lifted], :focus-visible) .store-print { transform: translate(var(--inward), -6px) rotate(var(--tilt)) scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-print]:is([data-lifted], :focus-visible) .store-print { transform: none; }
+}
+
 /* Footer: static zigzag paper-cut top edge (small even teeth, one every 10% of the width). */
 .zigzag-edge {
   height: clamp(8px, 1.15vw, 18px);

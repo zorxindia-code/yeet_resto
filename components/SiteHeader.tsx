@@ -76,7 +76,7 @@ export function SiteHeader() {
       <header className="pointer-events-none fixed inset-x-0 top-0 z-[70]">
         {/* Phones and tablets: floating capsule */}
         <div className="pointer-events-auto px-3 pt-[max(10px,env(safe-area-inset-top))] lg:hidden">
-          <div className="relative mx-auto flex h-14 max-w-xl items-center justify-between rounded-full bg-white pl-1.5 pr-1.5 text-ink shadow-[0_8px_24px_-14px_rgba(0,0,0,0.45)] ring-1 ring-black/5">
+          <div data-nav-capsule className="relative mx-auto flex h-14 max-w-xl items-center justify-between rounded-full bg-white pl-1.5 pr-1.5 text-ink shadow-[0_8px_24px_-14px_rgba(0,0,0,0.45)] ring-1 ring-black/5">
             <button
               type="button"
               onClick={() => setOpen(true)}
@@ -137,6 +137,7 @@ export function SiteHeader() {
 
             <nav
               aria-label="Primary"
+              data-nav-capsule
               className={`flex items-center gap-[clamp(1.1rem,2.2vw,2.4rem)] px-[clamp(1.4rem,2.8vw,2.75rem)] py-3 font-display text-base uppercase tracking-wide text-brand ${capsule}`}
             >
               {NAV_LINKS.map((item) => {

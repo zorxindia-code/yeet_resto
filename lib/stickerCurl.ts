@@ -117,6 +117,8 @@ export function createStickerCurl(canvas: HTMLCanvasElement, img: HTMLImageEleme
 
   return {
     draw,
+    /** Does the one-off setup ahead of time, so the first animated frame is not slow. */
+    prepare: () => void measure(),
     /** Re-measure on the next draw (after a resize). */
     invalidate: () => void (size = null),
     reset: showFlat,

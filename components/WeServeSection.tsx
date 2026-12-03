@@ -47,6 +47,12 @@ const GROUPS: Group[] = [
 /** Scrolling (in viewport heights) while WE SERVE is pinned, and where in that range each pair slaps on. */
 const PIN_LENGTH = 1.5;
 const STEP_AT = [0.1, 0.3, 0.5, 0.7];
+/** Shortest time (s) between two pairs, however fast the visitor scrolls. */
+const PAIR_GAP = 0.2;
+/** Scrolling back takes a sticker off slower (about 0.75 s) than it slaps on. */
+const UNDO_SPEED = 0.35 / 0.75;
+/** A sticker must overlap the navigation capsule by this share of its width to hit it. */
+const GRAZE = 0.15;
 /**
  * How each sticker bends, in the same order as GROUPS ([art, text]). `lean`: the peel direction in degrees
  * from straight up, i.e. which top corner is loose (it sticks last and peels first). `spin`: the small
@@ -65,25 +71,26 @@ const BEND: { lean: number; spin: number }[][] = [
  * illustrations, four text graphics), on the brand red; the MENU button sits below.
  *
  * Every sticker bends like paper (lib/stickerCurl.ts) and never turns over; its backing is brand yellow.
- * 1. Enter: CURVE → TOUCH → UNFOLD → STICK. The section pins once it fills the screen. Scrolling sticks the
+ * 1. Enter: QUICK ENTRY → EDGE CONTACT → SNAP → STICK. The section pins once it fills the screen. Scrolling sticks the
  *    pairs on one at a time (BURGER → FRIES → WINGS → JUICE; the illustration first, its text a beat
  *    later), then the finished composition holds for the last 30% of the pin. Scrolling back undoes it.
- * 2. Exit: LIFT → CURL → PEEL → FALL. After the pin the section scrolls away normally. Progress runs from
- *    the next section entering the screen (0) to it reaching the top (1). A corner lifts just before the
- *    50/50 point, the peel runs across from 0.5, and the loose sticker falls, gently bent and face up,
- *    through the next section and off the bottom of the screen. Stickers that had already scrolled above
- *    the screen fall back into view. Scrubbed: it stops with the scroll and plays back when scrolling up.
+ * 2. Exit: TOUCH → LIFT → CURL → PEEL → FALL. After the pin the section scrolls away normally. Each sticker
+ *    stays stuck until its own top edge reaches the navigation capsule, or the top of the screen if the
+ *    capsule is not in its way. There it is held, peels off and falls down the screen, in real time, on a
+ *    fixed layer (below the header, above the sections). Scrolling back up flies it back to its spot.
  * Each sticker links to its menu category. `categoryNames` comes from the server page, so the menu
  * dataset never ships in the homepage's client JavaScript.
  */
 export function WeServeSection({ categoryNames }: { categoryNames: Partial<Record<CategoryId, string>> }) {
   const ref = useRef<HTMLElement>(null);
   const spacerRef = useRef<HTMLDivElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     registerGsap();
     const root = ref.current;
     if (!root || prefersReducedMotion()) return;
+    const layer = layerRef.current;
     const backing = getComputedStyle(root).getPropertyValue("--color-sun").trim();
     const curls: ReturnType<typeof createStickerCurl>[] = [];
     const ctx = gsap.context(() => {
@@ -107,8 +114,123 @@ export function WeServeSection({ categoryNames }: { categoryNames: Partial<Recor
         invalidateOnRefresh: true,
       });
 
-      const exit = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+      // Size the canvases before the pin, one per beat, so no slap starts with a slow frame.
+      const prepare = () => curls.forEach((c, n) => gsap.delayedCall(n * 0.03, c.prepare));
+      ScrollTrigger.create({ trigger: root, start: "top 90%", end: "max", onEnter: prepare });
+
+      const exits: ReturnType<typeof createExit>[] = [];
       const redraw: (() => void)[] = [];
+
+      // Where things are. The section and the capsule are measured once per scroll update during the exit;
+      // each sticker's place inside the section only on refresh.
+      let capsule: DOMRect | undefined;
+      let rootTop = 0;
+      let safeTop = 0;
+      const look = () => {
+        rootTop = root.getBoundingClientRect().top;
+        capsule = [...document.querySelectorAll("[data-nav-capsule]")].map((n) => n.getBoundingClientRect()).find((r) => r.height > 0);
+      };
+
+      const createExit = (link: HTMLElement, img: HTMLImageElement, holder: HTMLElement, stick: gsap.core.Timeline, lean: number, spin: number) => {
+        const canvas = holder.querySelector("canvas")!;
+        const curl = createStickerCurl(canvas, img, (lean * Math.PI) / 180, backing);
+        curls.push(curl);
+        const box = { x: 0, y: 0, w: 0, h: 0 }; // attached place (y from the section's top)
+        const s = { fold: 1, radius: 0.1, shadow: 0, x: 0, y: 0, r: 0 };
+        let tl: gsap.core.Timeline | null = null;
+        let state: "stuck" | "off" | "back" = "stuck";
+        let base = 0; // screen y the sticker peels from
+        let from = { base: 0, p: 1 }; // where the way back started
+        let heldAt = 0;
+
+        const restore = () => {
+          tl?.kill();
+          tl = null;
+          state = "stuck";
+          holder.style.display = "none";
+          curl.reset();
+          link.removeAttribute("data-peeled");
+        };
+        const render = () => {
+          if (!tl) return;
+          if (state === "back") {
+            // The peel plays backwards while its starting point slides to the sticker's place, which moves with the page.
+            rootTop = root.getBoundingClientRect().top;
+            const k = from.p ? tl.progress() / from.p : 0;
+            const place = rootTop + box.y;
+            base = place + (from.base - place) * k;
+          }
+          holder.style.transform = `translate3d(${box.x + s.x}px, ${base + s.y}px, 0) rotate(${s.r}deg)`;
+          // Never quite flat here: the flat sticker is the original in the section.
+          curl.draw({ fold: Math.min(s.fold, 0.998), radius: s.radius, shadow: s.shadow });
+        };
+        const peel = (y: number) => {
+          heldAt = y;
+          base = y;
+          state = "off";
+          link.setAttribute("data-peeled", "");
+          holder.style.display = "block";
+          if (tl) {
+            tl.timeScale(1).play(); // it was on its way back
+            return;
+          }
+          Object.assign(s, { fold: 1, radius: 0.1, shadow: 0, x: 0, y: 0, r: 0 });
+          const drop = window.innerHeight - y + box.h * 1.5;
+          const away = -Math.sign(lean);
+          tl = gsap.timeline({
+            defaults: { ease: "none" },
+            onUpdate: render,
+            onComplete: () => void (holder.style.display = "none"),
+            onReverseComplete: restore,
+          });
+          tl.to(s, { fold: 0.8, shadow: 1, duration: 0.11, ease: "power2.out" }, 0) // the blocked edge lifts and curls
+            .to(s, { fold: 0, radius: 0.38, duration: 0.34, ease: "power1.in" }, 0.11) // scraped off, edge to edge
+            .to(s, { shadow: 0, duration: 0.16 }, 0.32)
+            .to(s, { y: drop, duration: 1, ease: (t: number) => t ** 1.8 }, 0.28) // lets go while the last part peels
+            .to(s, { x: away * box.w * 0.35, r: spin, duration: 1, ease: "sine.inOut" }, 0.28)
+            .to(s, { radius: 0.8, duration: 0.3, ease: "sine.inOut" }, 0.47) // opens up, face to the viewer
+            .to(s, { radius: 0.62, duration: 0.5, ease: "sine.inOut" }, 0.78);
+          render();
+        };
+        return {
+          restore,
+          measure: () => {
+            const r = link.getBoundingClientRect(); // the art fills it edge to edge (its tilt is part of the image)
+            const a = root.getBoundingClientRect();
+            Object.assign(box, { x: r.left, y: r.top - a.top, w: r.width, h: r.height });
+            holder.style.width = `${box.w}px`;
+            holder.style.height = `${box.h}px`;
+          },
+          /** `moved`: how far the section moved up since the last check (negative: down). */
+          check: (moved: number, pinned: boolean) => {
+            const top = rootTop + box.y;
+            if (state === "off") {
+              if (moved < 0 && (pinned || top > heldAt + 8)) {
+                if (!tl?.progress()) return restore(); // not moved yet
+                state = "back";
+                from = { base, p: tl.progress() };
+                holder.style.display = "block";
+                tl.timeScale(2.2).reverse();
+              }
+              return;
+            }
+            if (pinned || moved <= 0 || stick.progress() < 1) return;
+            // Grazing the capsule's round end is not a hit.
+            const overlap = capsule ? Math.min(box.x + box.w, capsule.right) - Math.max(box.x, capsule.left) : 0;
+            const edge = capsule && overlap > box.w * GRAZE ? capsule.bottom : safeTop;
+            if (top > edge) return;
+            if (top + moved >= edge) {
+              // Reached it now: held at the edge, even if this scroll step went past it.
+              if (edge - top < window.innerHeight * 0.6) peel(state === "back" ? Math.max(base, edge) : edge);
+            } else {
+              // Already past the edge when the exit began (short screens): goes when its middle gets there.
+              const mid = top + box.h / 2;
+              if (mid <= edge && mid + moved > edge) peel(top);
+            }
+          },
+        };
+      };
+      let nextPair = 0; // earliest time the next pair may start
       GROUPS.forEach((g, i) => {
         const parts = [g.art, g.text]
           .map((placed, k) => {
@@ -116,55 +238,38 @@ export function WeServeSection({ categoryNames }: { categoryNames: Partial<Recor
             const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(`[data-serve-link="${id}"] ${sel}`);
             const link = root.querySelector<HTMLElement>(`[data-serve-link="${id}"]`);
             const el = q("[data-serve-sticker]");
-            const fall = q("[data-serve-fall]");
             const canvas = q<HTMLCanvasElement>("canvas");
             const img = q<HTMLImageElement>("img");
-            if (!link || !el || !fall || !canvas || !img) return null;
+            if (!link || !el || !canvas || !img) return null;
             gsap.set(el, { autoAlpha: 0 });
 
             const b = BEND[i][k];
             const curl = createStickerCurl(canvas, img, (b.lean * Math.PI) / 180, backing);
             curls.push(curl);
 
-            // 1. Enter (about 0.75 s): arrives curved, its low edge touches, the rest unrolls flat.
-            const enter = { fold: 0, radius: 0.42, shadow: 0 };
+            // 1. Enter (0.35 s, always in real time): flies in gently curved and speeding up, its low edge hits
+            // and stops dead (the loose rest whips back, backing showing), that rest slaps down
+            // ever faster, then one tiny press and it is stuck.
+            const enter = { fold: 0, radius: 0.85, shadow: 0 };
             const stick = gsap.timeline({ paused: true, onUpdate: () => curl.draw(enter) });
             stick
               .set(el, { autoAlpha: 1 }, 0)
               .fromTo(
                 el,
-                { xPercent: placed.from.x, yPercent: placed.from.y * 1.4, rotation: placed.from.r },
-                { xPercent: 0, yPercent: 0, rotation: 0, duration: 0.26, ease: "power2.out", immediateRender: false },
+                { xPercent: placed.from.x * 1.8, yPercent: placed.from.y * 2.4, rotation: placed.from.r * 1.4, scale: 1.16 },
+                { xPercent: 0, yPercent: 0, rotation: 0, scale: 1, duration: 0.13, ease: "power1.in", immediateRender: false },
                 0,
               )
-              .to(enter, { fold: 0.12, shadow: 1, duration: 0.14, ease: "power1.out" }, 0.16)
-              .to(enter, { fold: 1, radius: 0.3, duration: 0.45, ease: "sine.inOut" }, 0.3)
-              .set(el, { clearProps: "transform" }, 0.75);
+              .to(enter, { fold: 0.16, radius: 0.25, shadow: 1, duration: 0.05, ease: "power2.out" }, 0.13) // edge contact
+              .to(enter, { fold: 1, radius: 0.2, duration: 0.13, ease: "power2.in" }, 0.18) // slaps flat
+              .to(el, { scale: 0.975, duration: 0.02, ease: "none" }, 0.29) // pressed on
+              .to(el, { scale: 1, duration: 0.04, ease: "power2.out" }, 0.31)
+              .set(el, { clearProps: "transform" }, 0.35);
 
-            // 2. Exit (positions are progress 0–1; a short stagger per pair and part).
-            const at = 0.48 + i * 0.016 + k * 0.008; // the main peel: from the 50/50 point
-            const leave = { fold: 1, radius: 0.12, shadow: 0 };
-            exit
-              .to(leave, { fold: 0.74, shadow: 1, duration: 0.1, ease: "sine.inOut" }, at - 0.1) // a corner lifts and curls
-              .to(leave, { fold: 0, radius: 0.38, duration: 0.15, ease: "sine.inOut" }, at) // peels across, opening up
-              .to(leave, { shadow: 0, duration: 0.08 }, at + 0.1)
-              .to(
-                fall,
-                {
-                  // From its spot to just below the screen at the end (the section's bottom is then at the
-                  // screen's top), each a little further than the next so they never fall in a row: it falls through the whole next-section view.
-                  y: () => root.getBoundingClientRect().bottom - link.getBoundingClientRect().top + vh() * (1.08 + ((i * 3 + k * 5) % 8) * 0.06),
-                  x: () => -Math.sign(b.lean) * window.innerWidth * (k ? 0.04 : 0.06),
-                  rotation: b.spin,
-                  duration: 1 - (at + 0.08),
-                  ease: (t: number) => t ** 1.3, // light paper: accelerates gently, never drops like a weight
-                },
-                at + 0.08,
-              )
-              .to(leave, { radius: 0.6, duration: 0.14, ease: "sine.inOut" }, at + 0.15) // the bend breathes as it falls
-              .to(leave, { radius: 0.5, duration: 1 - (at + 0.29), ease: "sine.inOut" }, at + 0.29)
-              .set(fall, { autoAlpha: 0 }, 0.995);
-            return { stick, draw: () => curl.draw(exit.time() > at - 0.1 ? leave : stick.progress() > 0 ? enter : leave) };
+            // 2. Exit (only the visible copy on the layer bends; the original hides meanwhile).
+            const holder = layer?.querySelector<HTMLElement>(`[data-serve-loose="${id}"]`);
+            if (holder) exits.push(createExit(link, img, holder, stick, b.lean, b.spin));
+            return { stick, draw: () => (link.hasAttribute("data-peeled") ? undefined : stick.progress() > 0 ? curl.draw(enter) : curl.reset()) };
           })
           .filter((t) => t !== null);
 
@@ -174,42 +279,53 @@ export function WeServeSection({ categoryNames }: { categoryNames: Partial<Recor
           start: () => pin.start + (pin.end - pin.start) * STEP_AT[i],
           end: "max",
           onEnter: () => {
-            calls = parts.map((part, k) => gsap.delayedCall(k * 0.1, () => part.stick.play()));
+            // A hard flick passes several points at once: still one pair after the other.
+            const now = gsap.ticker.time;
+            const wait = Math.max(0, nextPair - now);
+            nextPair = now + wait + PAIR_GAP;
+            calls = parts.map((part, k) => gsap.delayedCall(wait + k * 0.1, () => part.stick.timeScale(1).play()));
           },
           onLeaveBack: () => {
+            nextPair = 0;
             calls.forEach((c) => c.kill());
-            parts.forEach((part) => part.stick.reverse());
+            parts.forEach((part) => part.stick.timeScale(UNDO_SPEED).reverse());
           },
         });
       });
-      exit.eventCallback("onUpdate", () => redraw.forEach((draw) => draw()));
-      exit.set({}, {}, 1); // exactly 1 long, so timeline time = exit progress
-
-      const exitStart = () => pin.end + Math.max(0, root.offsetHeight - vh()); // the next section starts to show
-      let peeling = false;
+      let lastY = 0;
+      const check = () => {
+        const y = window.scrollY;
+        // While pinned the section does not move, so only count movement after the pin.
+        const moved = Math.max(y, pin.end) - Math.max(lastY, pin.end);
+        const back = y < lastY;
+        lastY = y;
+        look();
+        exits.forEach((e) => e.check(moved || (back ? -1 : 0), y <= pin.end));
+      };
       ScrollTrigger.create({
-        start: exitStart,
-        end: () => exitStart() + vh(), // the next section reaches the top
-        animation: exit,
-        scrub: 0.35,
-        invalidateOnRefresh: true,
+        start: () => pin.end,
+        end: () => pin.end + root.offsetHeight + vh(), // the section is gone
+        onUpdate: check,
         onRefresh: () => {
+          lastY = window.scrollY;
+          safeTop = layer ? parseFloat(getComputedStyle(layer).paddingTop) || 0 : 0;
           curls.forEach((c) => c.invalidate());
+          exits.forEach((e) => e.measure());
           redraw.forEach((draw) => draw());
         },
-        onUpdate: (self) => {
-          // Lifted and falling stickers are decoration: never let them catch clicks meant for the next section.
-          if (self.progress > 0.3 !== peeling) {
-            peeling = !peeling;
-            root.toggleAttribute("data-peeling", peeling);
-          }
-        },
+      });
+      // Back in the reveal: the entrance owns the stickers again.
+      ScrollTrigger.create({
+        start: () => pin.start + (pin.end - pin.start) * STEP_AT[GROUPS.length - 1],
+        end: "max",
+        onLeaveBack: () => exits.forEach((e) => e.restore()),
       });
     }, root);
     return () => {
       ctx.revert();
       curls.forEach((c) => c.reset());
-      root.removeAttribute("data-peeling");
+      layer?.querySelectorAll<HTMLElement>("[data-serve-loose]").forEach((h) => (h.style.display = "none"));
+      root.querySelectorAll("[data-peeled]").forEach((l) => l.removeAttribute("data-peeled"));
     };
   }, []);
 
@@ -226,25 +342,24 @@ export function WeServeSection({ categoryNames }: { categoryNames: Partial<Recor
         data-cursor="EXPLORE"
         data-serve-link={id}
         {...(secondary ? { tabIndex: -1, "aria-hidden": true } : { "aria-label": `${g.label}: see ${name} on the menu` })}
-        className={`group absolute block outline-none [[data-peeling]_&]:pointer-events-none ${placed.mobile} ${placed.desktop}`}
+        className={`group absolute block outline-none data-peeled:pointer-events-none ${placed.mobile} ${placed.desktop}`}
       >
-        <span data-serve-fall className="relative block">
-          <span data-serve-sticker={id} className="relative block">
-            <span className="block transition-transform duration-300 ease-out [@media(hover:hover)]:group-hover:-translate-y-[4%] [@media(hover:hover)]:group-hover:rotate-2 [@media(hover:hover)]:group-hover:scale-[1.05] group-focus-visible:scale-[1.05]">
-              {/* unoptimized: the same small file is drawn on the canvas, so it is requested once */}
-              <Image src={placed.asset.src} alt="" width={placed.asset.width} height={placed.asset.height} unoptimized className="h-auto w-full" />
-            </span>
-            {/* Shows the sticker only while it is bent (lib/stickerCurl.ts), with room around it for the curl */}
-            <canvas aria-hidden="true" className="pointer-events-none invisible absolute -left-1/2 -top-1/2 h-[200%] w-[200%] max-w-none" />
+        <span data-serve-sticker={id} className="relative block">
+          <span className="block transition-transform duration-300 ease-out [@media(hover:hover)]:group-hover:-translate-y-[4%] [@media(hover:hover)]:group-hover:rotate-2 [@media(hover:hover)]:group-hover:scale-[1.05] group-focus-visible:scale-[1.05]">
+            {/* unoptimized: the same small file is drawn on the canvas, so it is requested once */}
+            <Image src={placed.asset.src} alt="" width={placed.asset.width} height={placed.asset.height} unoptimized className="h-auto w-full" />
           </span>
+          {/* Shows the sticker only while it is bent (lib/stickerCurl.ts), with room around it for the curl */}
+          <canvas aria-hidden="true" className="pointer-events-none invisible absolute -left-1/2 -top-1/2 h-[200%] w-[200%] max-w-none" />
         </span>
       </SmartLink>
     );
   };
 
   return (
-    // Red, so the room the pin reserves below the section on tall phones is not a gap. Always a full-width
-    // block: GSAP copies the section's flex display and width onto it, which collapsed the section to 0.
+    <>
+    {/* Red, so the room the pin reserves below the section on tall phones is not a gap. Always a full-width
+    // block: GSAP copies the section's flex display and width onto it, which collapsed the section to 0. */}
     <div ref={spacerRef} className="pin-spacer block! w-full! bg-brand">
       <section ref={ref} id="categories" data-surface="red" aria-labelledby="serve-title" className="surface-red relative z-[5] flex w-full min-h-[100svh] flex-col justify-center overflow-x-clip py-[clamp(4rem,7vw,9rem)]">
         <h2 id="serve-title" className="sr-only">
@@ -274,5 +389,17 @@ export function WeServeSection({ categoryNames }: { categoryNames: Partial<Recor
         </div>
       </section>
     </div>
+    {/* Loose stickers peel and fall here: fixed to the screen, under the header, never clickable. Nothing
+        shows until a sticker peels, and then its original is hidden. */}
+    <div ref={layerRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 overflow-hidden pt-[env(safe-area-inset-top)]">
+      {GROUPS.flatMap((_, i) =>
+        [0, 1].map((k) => (
+          <span key={`${i}-${k}`} data-serve-loose={`${i}-${k}`} className="absolute left-0 top-0 hidden will-change-transform">
+            <canvas className="invisible absolute -left-1/2 -top-1/2 h-[200%] w-[200%] max-w-none" />
+          </span>
+        )),
+      )}
+    </div>
+    </>
   );
 }
