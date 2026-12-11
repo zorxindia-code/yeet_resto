@@ -104,7 +104,14 @@ export function TestimonialsSection() {
                 >
                   <div className="order-2 text-center md:order-1">
                     <p className="font-display text-[clamp(1.8rem,3.4cqi,4.4rem)] uppercase leading-none">{t.name}</p>
-                    <blockquote className="mx-auto mt-[1.2em] max-w-[38ch] font-body text-[clamp(1rem,1.35cqi,1.75rem)] leading-relaxed">{t.text}</blockquote>
+                    {t.rating ? (
+                      <p className="mt-[0.6em] text-[clamp(1.1rem,1.6cqi,2rem)] leading-none tracking-[0.15em] text-sun" role="img" aria-label={`${t.rating} out of 5 stars`}>
+                        {"★".repeat(t.rating)}
+                        <span className="text-white/35">{"★".repeat(5 - t.rating)}</span>
+                      </p>
+                    ) : null}
+                    {t.title ? <p className="mx-auto mt-[1em] max-w-[38ch] font-body text-[clamp(1.05rem,1.45cqi,1.9rem)] font-semibold leading-snug">{t.title}</p> : null}
+                    <blockquote className={`mx-auto max-w-[38ch] font-body leading-relaxed ${t.text.length > 400 ? "text-[clamp(0.95rem,1.15cqi,1.5rem)]" : "text-[clamp(1rem,1.35cqi,1.75rem)]"} ${t.title ? "mt-[0.6em]" : "mt-[1.2em]"}`}>{t.text}</blockquote>
                     {t.designation ? <p className="mt-[1em] font-body text-[clamp(0.85rem,1cqi,1.3rem)] font-medium text-white/80">{t.designation}</p> : null}
                   </div>
                   <div className="order-1 md:order-2">
