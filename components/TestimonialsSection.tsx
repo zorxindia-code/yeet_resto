@@ -14,6 +14,14 @@ const CLIP = `polygon(${FRAME.map(([x, y]) => `${x}% ${y}%`).join(",")})`;
 const POINTS = FRAME.map(([x, y]) => `${x},${y}`).join(" ");
 
 function Portrait({ t }: { t: Testimonial }) {
+  if (t.photo?.framed) {
+    // Its own die-cut frame is part of the picture: shown whole, in the same box as the others.
+    return (
+      <div className="relative mx-auto aspect-[10/8] w-[78%] md:w-[82%]">
+        <Image src={t.photo.src} alt={`Portrait of ${t.name}`} fill sizes="(min-width: 768px) 32vw, 72vw" className="object-contain" />
+      </div>
+    );
+  }
   return (
     <div className="relative mx-auto aspect-[10/8] w-[78%] md:w-[82%]">
       <div className="absolute inset-0 bg-brand-deep" style={{ clipPath: CLIP }}>
@@ -103,7 +111,7 @@ export function TestimonialsSection() {
                   className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)] items-center gap-[6cqi] px-[6cqi] pb-[clamp(4rem,7cqi,8rem)] pt-[clamp(2.5rem,5cqi,6rem)] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-[5cqi]"
                 >
                   <div className="order-2 text-center md:order-1">
-                    <p className="font-display text-[clamp(1.8rem,3.4cqi,4.4rem)] uppercase leading-none">{t.name}</p>
+                    <p className="font-display text-[clamp(1.8rem,3.4cqi,4.4rem)] uppercase leading-none text-sun">{t.name}</p>
                     {t.rating ? (
                       <p className="mt-[0.6em] text-[clamp(1.1rem,1.6cqi,2rem)] leading-none tracking-[0.15em] text-sun" role="img" aria-label={`${t.rating} out of 5 stars`}>
                         {"★".repeat(t.rating)}

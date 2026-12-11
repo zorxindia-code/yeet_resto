@@ -13,8 +13,11 @@ export type Testimonial = {
   rating?: number;
   /** e.g. "Regular since 2025". Optional. */
   designation?: string;
-  /** Portrait (public path). Null shows the neutral placeholder portrait. */
-  photo: { src: string; width: number; height: number } | null;
+  /**
+   * Portrait (public path). Null shows the neutral placeholder portrait. `framed`: the picture is a
+   * transparent cutout that already has its own sticker frame, so it is shown whole, unclipped.
+   */
+  photo: { src: string; width: number; height: number; framed?: boolean } | null;
 };
 
 export const TESTIMONIALS: Testimonial[] = [
@@ -24,7 +27,8 @@ export const TESTIMONIALS: Testimonial[] = [
     title: "First Visit – Definitely Coming Back!",
     text: "Visited Sticky Wings for the first time and I was really impressed! The food was absolutely delicious — especially the burgers, which were packed with flavour and perfectly cooked. The staff were friendly and welcoming, making the experience even better. Great atmosphere too — lively, clean, and comfortable. Overall, a fantastic spot for a casual meal. Can’t wait to go back",
     rating: 5,
-    photo: null,
+    // Supplied by the client as this reviewer's photo.
+    photo: { src: "/images/testimonials/kobir-miah.webp", width: 600, height: 447, framed: true },
   },
   {
     id: "ammar-masri",
