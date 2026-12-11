@@ -30,7 +30,7 @@ test.describe("hero first screen", () => {
   ]) {
     test.describe(`${viewport.width}×${viewport.height}`, () => {
       test.use({ viewport });
-      test("first viewport is all hero; artwork stays below the header and above the fold", async ({ page, isMobile }) => {
+      test("first viewport is all hero; artwork below the header, reaching the strip (no gap)", async ({ page, isMobile }) => {
         test.skip(isMobile, "desktop layout");
         await page.goto("/");
         await loaderDone(page);
@@ -49,7 +49,8 @@ test.describe("hero first screen", () => {
           };
         });
         expect(art.type).toBeGreaterThanOrEqual(art.header);
-        for (const bottom of art.bottoms) expect(bottom).toBeLessThanOrEqual(art.vh + 1);
+        // The picture runs to the hero's bottom edge (and past it, cut off), so no red gap under the wrist.
+        for (const bottom of art.bottoms) expect(bottom).toBeGreaterThanOrEqual(art.vh - 1);
         expect(art.overflow).toBe(0);
       });
     });
@@ -98,13 +99,13 @@ test.describe("hero first screen", () => {
     });
   }
 
-  test("a tap on the burger shows BITE ME (touch)", async ({ page, isMobile }) => {
+  test("a tap on the chicken shows BITE ME (touch)", async ({ page, isMobile }) => {
     test.skip(!isMobile, "touch only");
     await page.goto("/");
     await loaderDone(page);
     await page.waitForTimeout(2600);
-    await page.locator("[data-cursor='BITE ME']").tap();
-    const badge = page.locator("[data-cursor='BITE ME']").getByText("Bite me");
+    await page.locator("[data-bite-zone]").tap();
+    const badge = page.locator("[data-bite-zone]").getByText("Bite me");
     await expect(badge).toBeVisible();
     await expect(badge).toBeHidden({ timeout: 3000 });
   });

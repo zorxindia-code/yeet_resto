@@ -10,8 +10,8 @@ import { PHOTOS } from "@/lib/assets";
 const food = PHOTOS.hero;
 
 /**
- * Hero: oversized type on the left; on the right one composition: the food photograph with the outlined
- * YEET straight and centred behind its upper part.
+ * Hero: oversized type on the left; on the right one composition: the hand holding a chicken wing (a tall
+ * picture, as high as the box and centred in it) with the outlined YEET straight and centred behind the wing.
  *
  * Layout
  * - The first screen is entirely the hero: it is one viewport tall; the tilted yellow marquee below it
@@ -32,7 +32,7 @@ const food = PHOTOS.hero;
 export function HeroSection() {
   const ref = useRef<HTMLElement>(null);
 
-  // Touch version of the desktop BITE ME cursor: a tap on the burger shows the badge there and nudges the food.
+  // Touch version of the desktop BITE ME cursor: a tap on the chicken shows the badge there and nudges the food.
   const [bite, setBite] = useState<{ x: number; y: number } | null>(null);
   const biteTimer = useRef(0);
   const onBite = (e: MouseEvent<HTMLDivElement>) => {
@@ -76,7 +76,8 @@ export function HeroSection() {
 
       // Scroll exit: the food lifts away as the next section slides over.
       const exit = { trigger: root, start: "top top", end: "bottom top", scrub: true } as const;
-      gsap.to(q("[data-exit='food']"), { yPercent: -12, ease: "none", scrollTrigger: exit });
+      // Sinks a little (it is cut off at the hero's bottom edge), so no gap opens under the wrist.
+      gsap.to(q("[data-exit='food']"), { yPercent: 8, ease: "none", scrollTrigger: exit });
       gsap.to(q("[data-exit='type']"), { yPercent: 24, ease: "none", scrollTrigger: exit });
       gsap.to(q("[data-hero-copy]"), { yPercent: -10, opacity: 0.25, ease: "none", scrollTrigger: exit });
     }, root);
@@ -146,32 +147,33 @@ export function HeroSection() {
 
         {/* Product composition: one box, sized by its column and the viewport height. The outlined type and the
             food share it and are sized in its width, so they always scale as one artwork. */}
-        <div className="relative max-lg:min-h-56 max-lg:flex-1 hero-wide:self-stretch!">
+        <div className="relative max-lg:min-h-56 max-lg:flex-1 hero-wide:self-stretch! lg:mb-[calc(-1*clamp(2rem,6svh,4.5rem)_-_1.5rem)] lg:self-end">
           {/* Below lg this fills the free height and is what the box measures itself against. On phones the box
               runs a little past the side padding (the picture has clear margins there, so nothing is cut). */}
           <div className="max-lg:absolute max-lg:inset-x-[-1rem] max-lg:inset-y-0 max-lg:flex max-lg:items-center max-lg:justify-center max-lg:[container-type:size] hero-wide:inset-x-0!">
-          <div className="@container relative mx-auto max-lg:aspect-[1447/1120] max-lg:w-[min(100cqw,calc(100cqh*1447/1120))] max-lg:shrink-0 lg:ml-auto lg:mr-0 lg:aspect-[1/0.9] lg:w-[clamp(18rem,calc((100svh_-_11.5rem)/0.9),100%)] lg:max-w-none">
-            <div className="absolute inset-x-0 bottom-0 aspect-[1447/1087] lg:bottom-[6%]">
-            {/* Outlined type, behind the food: straight, centred on it, its baseline just below the burger's top */}
-            <div data-depth="8" className="absolute inset-x-0 top-[-6%] z-0" aria-hidden="true">
+          <div className="@container relative mx-auto max-lg:aspect-[1/1.2] max-lg:w-[min(100cqw,calc(100cqh/1.2))] max-lg:shrink-0 lg:h-[calc(100svh_-_clamp(7rem,15svh,9rem)_+_1.5rem)] lg:w-full">
+            {/* Outlined type, behind the picture: straight, centred, across the wing */}
+            <div data-depth="8" className="absolute inset-x-0 top-[12%] z-0" aria-hidden="true">
               <div data-exit="type">
                 <span
                   data-enter="type"
-                  className="block whitespace-nowrap text-center font-display text-[41cqw] font-bold uppercase leading-none text-transparent [-webkit-text-stroke:2px_rgba(255,255,255,0.55)]"
+                  className="block whitespace-nowrap text-center font-display text-[38cqw] font-bold uppercase leading-none text-transparent [-webkit-text-stroke:2px_rgba(255,255,255,0.55)]"
                 >
                   Yeet
                 </span>
               </div>
             </div>
 
-            {/* The food: one picture, the focal point and LCP image. Hovering or tapping its burger nudges it all. */}
-            <div data-depth="12" className="absolute bottom-0 left-0 z-[2] w-full">
-              <div data-exit="food">
+            {/* The picture: as tall as the box and centred, the focal point and LCP image. On desktop the box runs
+                to the hero's bottom edge (and a little past it, hidden), so the wrist always meets the strip.
+                Hovering it (the bite cursor) or tapping the chicken nudges it. */}
+            <div data-depth="12" className="absolute inset-y-0 left-1/2 z-[2] aspect-[1024/1535] -translate-x-1/2">
+              <div data-exit="food" className="h-full">
                 <div
                   data-bite={bite ? "" : undefined}
-                  className="transition-[rotate,scale] duration-500 ease-out data-bite:-rotate-1 data-bite:scale-[1.02] [@media(hover:hover)]:has-[[data-cursor]:hover]:-rotate-1 [@media(hover:hover)]:has-[[data-cursor]:hover]:scale-[1.02]"
+                  className="h-full transition-[rotate,scale] duration-500 ease-out data-bite:-rotate-1 data-bite:scale-[1.02] [@media(hover:hover)]:hover:-rotate-1 [@media(hover:hover)]:hover:scale-[1.02]"
                 >
-                  <div data-enter="food" className="relative">
+                  <div data-enter="food" className="bite-cursor relative h-full">
                     <Image
                       data-lcp
                       src={food.src}
@@ -180,11 +182,11 @@ export function HeroSection() {
                       height={food.height}
                       loading="eager"
                       fetchPriority="high"
-                      sizes="(min-width: 1024px) 760px, 100vw"
-                      className="h-auto w-full"
+                      sizes="(min-width: 1024px) 520px, 70vw"
+                      className="h-full w-full"
                     />
-                    {/* The burger's area of the picture */}
-                    <div onClick={onBite} data-cursor="BITE ME" className="absolute left-[4%] top-[33%] h-[60%] w-[52%] rounded-[42%]">
+                    {/* The chicken's area of the picture */}
+                    <div onClick={onBite} data-bite-zone className="absolute left-[32%] top-[1%] h-[60%] w-[50%] rounded-[42%]">
                       {bite ? (
                         <span
                           aria-hidden="true"
@@ -198,8 +200,6 @@ export function HeroSection() {
                   </div>
                 </div>
               </div>
-            </div>
-
             </div>
           </div>
           </div>

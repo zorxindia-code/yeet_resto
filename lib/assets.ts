@@ -8,12 +8,12 @@
 type Cutout = { src: string; width: number; height: number; alt: string };
 
 export const PHOTOS = {
-  /** The client's hero composition (one transparent picture; the original PNG is kept beside the WebP). */
+  /** The client's hero picture (one transparent picture; the original PNG is kept beside the WebP). */
   hero: {
-    src: "/images/hero/food-composition-clean.webp",
-    width: 1447,
-    height: 1087,
-    alt: "Cheeseburger, fries, chicken wrap, chicken wings and orange juice",
+    src: "/images/hero/hand-wing.webp",
+    width: 1024,
+    height: 1535,
+    alt: "A hand covered in YEET stickers holding a saucy fried chicken wing",
   } satisfies Cutout,
   /** Mobile-only full-bleed photography (the hero uses the cutouts on every screen). */
   mobile: {

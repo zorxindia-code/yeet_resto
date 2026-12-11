@@ -1,6 +1,7 @@
 /**
  * Customer testimonials for the homepage carousel: three real reviews supplied by the client
- * (December 2026), quoted word for word. Review 1 names "Sticky Wings": kept as the customer wrote it.
+ * (December 2026), quoted word for word, except that review 1 originally named "Sticky Wings"; the
+ * client asked for "YEET Resto" there instead.
  * Add a photo only if the customer agreed to share one; never publish invented reviews.
  */
 export type Testimonial = {
@@ -25,7 +26,7 @@ export const TESTIMONIALS: Testimonial[] = [
     id: "kobir-miah",
     name: "Kobir Miah",
     title: "First Visit – Definitely Coming Back!",
-    text: "Visited Sticky Wings for the first time and I was really impressed! The food was absolutely delicious — especially the burgers, which were packed with flavour and perfectly cooked. The staff were friendly and welcoming, making the experience even better. Great atmosphere too — lively, clean, and comfortable. Overall, a fantastic spot for a casual meal. Can’t wait to go back",
+    text: "Visited YEET Resto for the first time and I was really impressed! The food was absolutely delicious — especially the burgers, which were packed with flavour and perfectly cooked. The staff were friendly and welcoming, making the experience even better. Great atmosphere too — lively, clean, and comfortable. Overall, a fantastic spot for a casual meal. Can’t wait to go back",
     rating: 5,
     // Supplied by the client as this reviewer's photo.
     photo: { src: "/images/testimonials/kobir-miah.webp", width: 600, height: 447, framed: true },
