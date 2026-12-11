@@ -93,8 +93,9 @@ test.describe("hero first screen", () => {
           expect(b.t).toBeGreaterThanOrEqual(m.header - 1);
           expect(b.b).toBeLessThanOrEqual(m.vh + 1);
         }
-        // The food never reaches the copy (above it upright, beside it sideways).
-        for (const f of m.food) expect(f.b <= m.title.t + 8 || f.l >= m.title.r - 1).toBe(true);
+        // The food never reaches the copy (below the buttons upright, beside it sideways).
+        const copyBottom = Math.max(...m.buttons.map((b) => b.b));
+        for (const f of m.food) expect(f.t >= copyBottom - 1 || f.l >= m.title.r - 1).toBe(true);
       });
     });
   }

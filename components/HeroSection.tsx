@@ -19,8 +19,9 @@ const food = PHOTOS.hero;
  * - ≥1024px: a fluid two-column grid (about 45/55). The composition is one box, sized by its column
  *   and by the viewport height, and every layer is placed in percentages of that box (the outlined
  *   type is sized in container units), so it scales as one artwork on every screen.
- * - Below 1024px: the same composition in a taller box above the headline and buttons. The box
- *   takes the height the copy leaves free, so everything fits one screen. Held sideways (hero-wide in
+ * - Below 1024px: the headline and buttons first, then the same composition in a taller box that takes
+ *   the height the copy leaves free and rests on the hero's bottom edge (the whole picture shows, its
+ *   wrist meets the strip), so everything fits one screen. Held sideways (hero-wide in
  *   app/globals.css), the copy and composition sit side by side, as on desktop.
  *
  * The food has up to three wrapper layers so motions never fight:
@@ -117,7 +118,7 @@ export function HeroSection() {
       className="surface-red paper-texture relative isolate flex min-h-[100svh] flex-col overflow-hidden pb-[calc(max(0px,env(safe-area-inset-bottom))+clamp(1rem,3.5svh,2.5rem))] pt-[calc(max(10px,env(safe-area-inset-top))+clamp(4rem,9svh,5.5rem))] lg:justify-center lg:pb-[clamp(2rem,6svh,4.5rem)] lg:pt-[clamp(7rem,15svh,9rem)]"
     >
       <div className="mx-auto grid w-full max-w-[1440px] items-center gap-6 px-5 max-lg:flex max-lg:flex-1 max-lg:flex-col max-lg:items-stretch max-lg:gap-[clamp(0.5rem,2.5svh,2rem)] hero-wide:flex-row! hero-wide:items-center! md:px-10 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:gap-[clamp(1.5rem,3vw,3.5rem)]">
-        <div data-hero-copy className="relative z-10 @container max-lg:order-2 hero-wide:order-none! hero-wide:w-[44%]">
+        <div data-hero-copy className="relative z-10 @container max-lg:order-1 hero-wide:order-none! hero-wide:w-[44%]">
           {/* Sized by its own column (and capped by the viewport height), so it fits at every desktop width. */}
           <h1
             id="hero-title"
@@ -147,17 +148,17 @@ export function HeroSection() {
 
         {/* Product composition: one box, sized by its column and the viewport height. The outlined type and the
             food share it and are sized in its width, so they always scale as one artwork. */}
-        <div className="relative max-lg:min-h-56 max-lg:flex-1 hero-wide:self-stretch! lg:mb-[calc(-1*clamp(2rem,6svh,4.5rem)_-_1.5rem)] lg:self-end">
+        <div className="relative max-lg:order-2 max-lg:min-h-64 max-lg:flex-1 max-lg:-mb-[calc(max(0px,env(safe-area-inset-bottom))+clamp(1rem,3.5svh,2.5rem))] hero-wide:order-none! hero-wide:mb-0! hero-wide:min-h-56! hero-wide:self-stretch! lg:mb-[calc(-1*clamp(2rem,6svh,4.5rem)_-_1.5rem)] lg:self-end">
           {/* Below lg this fills the free height and is what the box measures itself against. On phones the box
               runs a little past the side padding (the picture has clear margins there, so nothing is cut). */}
-          <div className="max-lg:absolute max-lg:inset-x-[-1rem] max-lg:inset-y-0 max-lg:flex max-lg:items-center max-lg:justify-center max-lg:[container-type:size] hero-wide:inset-x-0!">
-          <div className="@container relative mx-auto max-lg:aspect-[1/1.2] max-lg:w-[min(100cqw,calc(100cqh/1.2))] max-lg:shrink-0 lg:h-[calc(100svh_-_clamp(7rem,15svh,9rem)_+_1.5rem)] lg:w-full">
+          <div className="max-lg:absolute max-lg:inset-x-[-1rem] max-lg:inset-y-0 max-lg:flex max-lg:items-end max-lg:justify-center max-lg:[container-type:size] hero-wide:inset-x-0! hero-wide:items-center!">
+          <div className="@container relative mx-auto max-lg:aspect-[1024/1535] max-lg:w-[min(100cqw,calc(100cqh*1024/1535))] max-lg:shrink-0 lg:h-[calc(100svh_-_clamp(7rem,15svh,9rem)_+_1.5rem)] lg:w-full">
             {/* Outlined type, behind the picture: straight, centred, across the wing */}
-            <div data-depth="8" className="absolute inset-x-0 top-[12%] z-0" aria-hidden="true">
+            <div data-depth="8" className="absolute inset-x-0 top-[12%] z-0 flex justify-center" aria-hidden="true">
               <div data-exit="type">
                 <span
                   data-enter="type"
-                  className="block whitespace-nowrap text-center font-display text-[38cqw] font-bold uppercase leading-none text-transparent [-webkit-text-stroke:2px_rgba(255,255,255,0.55)]"
+                  className="block whitespace-nowrap text-center font-display text-[min(52cqw,29vw)] font-bold lg:text-[38cqw] uppercase leading-none text-transparent [-webkit-text-stroke:2px_rgba(255,255,255,0.55)]"
                 >
                   Yeet
                 </span>
@@ -183,7 +184,7 @@ export function HeroSection() {
                       loading="eager"
                       fetchPriority="high"
                       sizes="(min-width: 1024px) 520px, 70vw"
-                      className="h-full w-full"
+                      className="h-full w-full object-contain"
                     />
                     {/* The chicken's area of the picture */}
                     <div onClick={onBite} data-bite-zone className="absolute left-[32%] top-[1%] h-[60%] w-[50%] rounded-[42%]">
